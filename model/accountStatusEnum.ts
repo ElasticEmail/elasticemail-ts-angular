@@ -9,12 +9,11 @@
  */
 
 
-export type AccountStatusEnum = 'Disabled' | 'UnderReview' | 'NeverSignedIn' | 'Active';
-
 export const AccountStatusEnum = {
-    Disabled: 'Disabled' as AccountStatusEnum,
-    UnderReview: 'UnderReview' as AccountStatusEnum,
-    NeverSignedIn: 'NeverSignedIn' as AccountStatusEnum,
-    Active: 'Active' as AccountStatusEnum
-};
+    Disabled: 'Disabled',
+    UnderReview: 'UnderReview',
+    NeverSignedIn: 'NeverSignedIn',
+    Active: 'Active',
+} as const;
+export type AccountStatusEnum = typeof AccountStatusEnum[keyof typeof AccountStatusEnum];
 

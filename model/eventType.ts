@@ -12,19 +12,18 @@
 /**
  * Type of event
  */
-export type EventType = 'Submission' | 'FailedAttempt' | 'Error' | 'Sent' | 'Open' | 'Click' | 'Unsubscribe' | 'Complaint' | 'Bounce' | 'TransactionalUnsubscribe' | 'Suppress';
-
 export const EventType = {
-    Submission: 'Submission' as EventType,
-    FailedAttempt: 'FailedAttempt' as EventType,
-    Error: 'Error' as EventType,
-    Sent: 'Sent' as EventType,
-    Open: 'Open' as EventType,
-    Click: 'Click' as EventType,
-    Unsubscribe: 'Unsubscribe' as EventType,
-    Complaint: 'Complaint' as EventType,
-    Bounce: 'Bounce' as EventType,
-    TransactionalUnsubscribe: 'TransactionalUnsubscribe' as EventType,
-    Suppress: 'Suppress' as EventType
-};
+    Submission: 'Submission',
+    FailedAttempt: 'FailedAttempt',
+    Error: 'Error',
+    Sent: 'Sent',
+    Open: 'Open',
+    Click: 'Click',
+    Unsubscribe: 'Unsubscribe',
+    Complaint: 'Complaint',
+    Bounce: 'Bounce',
+    TransactionalUnsubscribe: 'TransactionalUnsubscribe',
+    Suppress: 'Suppress',
+} as const;
+export type EventType = typeof EventType[keyof typeof EventType];
 

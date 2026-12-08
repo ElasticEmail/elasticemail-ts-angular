@@ -12,14 +12,13 @@
 /**
  * HTTP or HTTPS Protocal used for link tracking.
  */
-export type TrackingType = 'None' | 'Delete' | 'Http' | 'ExternalHttps' | 'InternalCertHttps' | 'LetsEncryptCert';
-
 export const TrackingType = {
-    None: 'None' as TrackingType,
-    Delete: 'Delete' as TrackingType,
-    Http: 'Http' as TrackingType,
-    ExternalHttps: 'ExternalHttps' as TrackingType,
-    InternalCertHttps: 'InternalCertHttps' as TrackingType,
-    LetsEncryptCert: 'LetsEncryptCert' as TrackingType
-};
+    None: 'None',
+    Delete: 'Delete',
+    Http: 'Http',
+    ExternalHttps: 'ExternalHttps',
+    InternalCertHttps: 'InternalCertHttps',
+    LetsEncryptCert: 'LetsEncryptCert',
+} as const;
+export type TrackingType = typeof TrackingType[keyof typeof TrackingType];
 

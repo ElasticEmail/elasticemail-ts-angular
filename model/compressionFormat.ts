@@ -12,10 +12,9 @@
 /**
  * FileResponse compression format
  */
-export type CompressionFormat = 'None' | 'Zip';
-
 export const CompressionFormat = {
-    None: 'None' as CompressionFormat,
-    Zip: 'Zip' as CompressionFormat
-};
+    None: 'None',
+    Zip: 'Zip',
+} as const;
+export type CompressionFormat = typeof CompressionFormat[keyof typeof CompressionFormat];
 

@@ -1,3 +1,7 @@
+export * from './account.service';
+import { AccountService } from './account.service';
+export * from './accounts.service';
+import { AccountsService } from './accounts.service';
 export * from './campaigns.service';
 import { CampaignsService } from './campaigns.service';
 export * from './contacts.service';
@@ -30,4 +34,4 @@ export * from './verifications.service';
 import { VerificationsService } from './verifications.service';
 export * from './webhook.service';
 import { WebhookService } from './webhook.service';
-export const APIS = [CampaignsService, ContactsService, DomainsService, EmailsService, EventsService, FilesService, InboundRouteService, ListsService, SecurityService, SegmentsService, StatisticsService, SubAccountsService, SuppressionsService, TemplatesService, VerificationsService, WebhookService];
+export const APIS = [AccountService, AccountsService, CampaignsService, ContactsService, DomainsService, EmailsService, EventsService, FilesService, InboundRouteService, ListsService, SecurityService, SegmentsService, StatisticsService, SubAccountsService, SuppressionsService, TemplatesService, VerificationsService, WebhookService];

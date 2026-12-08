@@ -9,25 +9,24 @@
  */
 
 
-export type MessageCategoryEnum = 'Unknown' | 'Ignore' | 'Spam' | 'BlackListed' | 'NoMailbox' | 'GreyListed' | 'Throttled' | 'Timeout' | 'ConnectionProblem' | 'SPFProblem' | 'AccountProblem' | 'DNSProblem' | 'NotDeliveredCancelled' | 'CodeError' | 'ManualCancel' | 'ConnectionTerminated' | 'NotDelivered';
-
 export const MessageCategoryEnum = {
-    Unknown: 'Unknown' as MessageCategoryEnum,
-    Ignore: 'Ignore' as MessageCategoryEnum,
-    Spam: 'Spam' as MessageCategoryEnum,
-    BlackListed: 'BlackListed' as MessageCategoryEnum,
-    NoMailbox: 'NoMailbox' as MessageCategoryEnum,
-    GreyListed: 'GreyListed' as MessageCategoryEnum,
-    Throttled: 'Throttled' as MessageCategoryEnum,
-    Timeout: 'Timeout' as MessageCategoryEnum,
-    ConnectionProblem: 'ConnectionProblem' as MessageCategoryEnum,
-    SpfProblem: 'SPFProblem' as MessageCategoryEnum,
-    AccountProblem: 'AccountProblem' as MessageCategoryEnum,
-    DnsProblem: 'DNSProblem' as MessageCategoryEnum,
-    NotDeliveredCancelled: 'NotDeliveredCancelled' as MessageCategoryEnum,
-    CodeError: 'CodeError' as MessageCategoryEnum,
-    ManualCancel: 'ManualCancel' as MessageCategoryEnum,
-    ConnectionTerminated: 'ConnectionTerminated' as MessageCategoryEnum,
-    NotDelivered: 'NotDelivered' as MessageCategoryEnum
-};
+    Unknown: 'Unknown',
+    Ignore: 'Ignore',
+    Spam: 'Spam',
+    BlackListed: 'BlackListed',
+    NoMailbox: 'NoMailbox',
+    GreyListed: 'GreyListed',
+    Throttled: 'Throttled',
+    Timeout: 'Timeout',
+    ConnectionProblem: 'ConnectionProblem',
+    SpfProblem: 'SPFProblem',
+    AccountProblem: 'AccountProblem',
+    DnsProblem: 'DNSProblem',
+    NotDeliveredCancelled: 'NotDeliveredCancelled',
+    CodeError: 'CodeError',
+    ManualCancel: 'ManualCancel',
+    ConnectionTerminated: 'ConnectionTerminated',
+    NotDelivered: 'NotDelivered',
+} as const;
+export type MessageCategoryEnum = typeof MessageCategoryEnum[keyof typeof MessageCategoryEnum];
 

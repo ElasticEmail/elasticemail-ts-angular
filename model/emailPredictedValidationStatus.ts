@@ -9,13 +9,12 @@
  */
 
 
-export type EmailPredictedValidationStatus = 'None' | 'Valid' | 'LowRisk' | 'HighRisk' | 'Invalid';
-
 export const EmailPredictedValidationStatus = {
-    None: 'None' as EmailPredictedValidationStatus,
-    Valid: 'Valid' as EmailPredictedValidationStatus,
-    LowRisk: 'LowRisk' as EmailPredictedValidationStatus,
-    HighRisk: 'HighRisk' as EmailPredictedValidationStatus,
-    Invalid: 'Invalid' as EmailPredictedValidationStatus
-};
+    None: 'None',
+    Valid: 'Valid',
+    LowRisk: 'LowRisk',
+    HighRisk: 'HighRisk',
+    Invalid: 'Invalid',
+} as const;
+export type EmailPredictedValidationStatus = typeof EmailPredictedValidationStatus[keyof typeof EmailPredictedValidationStatus];
 

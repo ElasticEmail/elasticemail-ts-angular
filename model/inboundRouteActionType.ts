@@ -9,11 +9,10 @@
  */
 
 
-export type InboundRouteActionType = 'ForwardToEmail' | 'NotifyViaHttp' | 'Stop';
-
 export const InboundRouteActionType = {
-    ForwardToEmail: 'ForwardToEmail' as InboundRouteActionType,
-    NotifyViaHttp: 'NotifyViaHttp' as InboundRouteActionType,
-    Stop: 'Stop' as InboundRouteActionType
-};
+    ForwardToEmail: 'ForwardToEmail',
+    NotifyViaHttp: 'NotifyViaHttp',
+    Stop: 'Stop',
+} as const;
+export type InboundRouteActionType = typeof InboundRouteActionType[keyof typeof InboundRouteActionType];
 

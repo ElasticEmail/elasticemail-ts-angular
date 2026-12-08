@@ -9,18 +9,17 @@
  */
 
 
-export type LogJobStatus = 'All' | 'ReadyToSend' | 'WaitingToRetry' | 'Sending' | 'Error' | 'Sent' | 'Opened' | 'Clicked' | 'Unsubscribed' | 'AbuseReport';
-
 export const LogJobStatus = {
-    All: 'All' as LogJobStatus,
-    ReadyToSend: 'ReadyToSend' as LogJobStatus,
-    WaitingToRetry: 'WaitingToRetry' as LogJobStatus,
-    Sending: 'Sending' as LogJobStatus,
-    Error: 'Error' as LogJobStatus,
-    Sent: 'Sent' as LogJobStatus,
-    Opened: 'Opened' as LogJobStatus,
-    Clicked: 'Clicked' as LogJobStatus,
-    Unsubscribed: 'Unsubscribed' as LogJobStatus,
-    AbuseReport: 'AbuseReport' as LogJobStatus
-};
+    All: 'All',
+    ReadyToSend: 'ReadyToSend',
+    WaitingToRetry: 'WaitingToRetry',
+    Sending: 'Sending',
+    Error: 'Error',
+    Sent: 'Sent',
+    Opened: 'Opened',
+    Clicked: 'Clicked',
+    Unsubscribed: 'Unsubscribed',
+    AbuseReport: 'AbuseReport',
+} as const;
+export type LogJobStatus = typeof LogJobStatus[keyof typeof LogJobStatus];
 

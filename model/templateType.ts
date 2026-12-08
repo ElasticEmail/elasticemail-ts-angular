@@ -9,21 +9,20 @@
  */
 
 
-export type TemplateType = 'RawHTML' | 'DragDropEditor' | 'LandingPageEditor' | 'TemplateEditor' | 'FormTemplate' | 'LandingPageTemplate' | 'PaymentConfirmationTemplate' | 'LandingPageProductTemplate' | 'LandingPageCheckoutTemplate' | 'LandingPagePaymentConfirmationTemplate' | 'LandingPageNewsletterProductTemplate' | 'LandingPageNewsletterPaymentConfirmationTemplate' | 'NewsletterSubscriptionCancellationTemplate';
-
 export const TemplateType = {
-    RawHtml: 'RawHTML' as TemplateType,
-    DragDropEditor: 'DragDropEditor' as TemplateType,
-    LandingPageEditor: 'LandingPageEditor' as TemplateType,
-    TemplateEditor: 'TemplateEditor' as TemplateType,
-    FormTemplate: 'FormTemplate' as TemplateType,
-    LandingPageTemplate: 'LandingPageTemplate' as TemplateType,
-    PaymentConfirmationTemplate: 'PaymentConfirmationTemplate' as TemplateType,
-    LandingPageProductTemplate: 'LandingPageProductTemplate' as TemplateType,
-    LandingPageCheckoutTemplate: 'LandingPageCheckoutTemplate' as TemplateType,
-    LandingPagePaymentConfirmationTemplate: 'LandingPagePaymentConfirmationTemplate' as TemplateType,
-    LandingPageNewsletterProductTemplate: 'LandingPageNewsletterProductTemplate' as TemplateType,
-    LandingPageNewsletterPaymentConfirmationTemplate: 'LandingPageNewsletterPaymentConfirmationTemplate' as TemplateType,
-    NewsletterSubscriptionCancellationTemplate: 'NewsletterSubscriptionCancellationTemplate' as TemplateType
-};
+    RawHtml: 'RawHTML',
+    DragDropEditor: 'DragDropEditor',
+    LandingPageEditor: 'LandingPageEditor',
+    TemplateEditor: 'TemplateEditor',
+    FormTemplate: 'FormTemplate',
+    LandingPageTemplate: 'LandingPageTemplate',
+    PaymentConfirmationTemplate: 'PaymentConfirmationTemplate',
+    LandingPageProductTemplate: 'LandingPageProductTemplate',
+    LandingPageCheckoutTemplate: 'LandingPageCheckoutTemplate',
+    LandingPagePaymentConfirmationTemplate: 'LandingPagePaymentConfirmationTemplate',
+    LandingPageNewsletterProductTemplate: 'LandingPageNewsletterProductTemplate',
+    LandingPageNewsletterPaymentConfirmationTemplate: 'LandingPageNewsletterPaymentConfirmationTemplate',
+    NewsletterSubscriptionCancellationTemplate: 'NewsletterSubscriptionCancellationTemplate',
+} as const;
+export type TemplateType = typeof TemplateType[keyof typeof TemplateType];
 

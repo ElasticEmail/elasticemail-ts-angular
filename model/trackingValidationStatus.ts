@@ -12,12 +12,11 @@
 /**
  * Status of ValidDomain to determine how often tracking validation should be performed.
  */
-export type TrackingValidationStatus = 'Validated' | 'NotValidated' | 'Invalid' | 'Broken';
-
 export const TrackingValidationStatus = {
-    Validated: 'Validated' as TrackingValidationStatus,
-    NotValidated: 'NotValidated' as TrackingValidationStatus,
-    Invalid: 'Invalid' as TrackingValidationStatus,
-    Broken: 'Broken' as TrackingValidationStatus
-};
+    Validated: 'Validated',
+    NotValidated: 'NotValidated',
+    Invalid: 'Invalid',
+    Broken: 'Broken',
+} as const;
+export type TrackingValidationStatus = typeof TrackingValidationStatus[keyof typeof TrackingValidationStatus];
 

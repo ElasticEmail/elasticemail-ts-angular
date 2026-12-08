@@ -12,11 +12,10 @@
 /**
  * Format of the exported file.
  */
-export type ExportFileFormats = 'Csv' | 'Xml' | 'Json';
-
 export const ExportFileFormats = {
-    Csv: 'Csv' as ExportFileFormats,
-    Xml: 'Xml' as ExportFileFormats,
-    Json: 'Json' as ExportFileFormats
-};
+    Csv: 'Csv',
+    Xml: 'Xml',
+    Json: 'Json',
+} as const;
+export type ExportFileFormats = typeof ExportFileFormats[keyof typeof ExportFileFormats];
 

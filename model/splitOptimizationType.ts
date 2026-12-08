@@ -9,10 +9,9 @@
  */
 
 
-export type SplitOptimizationType = 'Opens' | 'Clicks';
-
 export const SplitOptimizationType = {
-    Opens: 'Opens' as SplitOptimizationType,
-    Clicks: 'Clicks' as SplitOptimizationType
-};
+    Opens: 'Opens',
+    Clicks: 'Clicks',
+} as const;
+export type SplitOptimizationType = typeof SplitOptimizationType[keyof typeof SplitOptimizationType];
 

@@ -9,10 +9,9 @@
  */
 
 
-export type InboundRouteFilterType = 'EmailAddress' | 'Subject';
-
 export const InboundRouteFilterType = {
-    EmailAddress: 'EmailAddress' as InboundRouteFilterType,
-    Subject: 'Subject' as InboundRouteFilterType
-};
+    EmailAddress: 'EmailAddress',
+    Subject: 'Subject',
+} as const;
+export type InboundRouteFilterType = typeof InboundRouteFilterType[keyof typeof InboundRouteFilterType];
 

@@ -9,17 +9,16 @@
  */
 
 
-export type ContactSource = 'DeliveryApi' | 'ManualInput' | 'FileUpload' | 'WebForm' | 'ContactApi' | 'VerificationApi' | 'FileVerificationApi' | 'PilotBillingPlan' | 'PaidNewsletter';
-
 export const ContactSource = {
-    DeliveryApi: 'DeliveryApi' as ContactSource,
-    ManualInput: 'ManualInput' as ContactSource,
-    FileUpload: 'FileUpload' as ContactSource,
-    WebForm: 'WebForm' as ContactSource,
-    ContactApi: 'ContactApi' as ContactSource,
-    VerificationApi: 'VerificationApi' as ContactSource,
-    FileVerificationApi: 'FileVerificationApi' as ContactSource,
-    PilotBillingPlan: 'PilotBillingPlan' as ContactSource,
-    PaidNewsletter: 'PaidNewsletter' as ContactSource
-};
+    DeliveryApi: 'DeliveryApi',
+    ManualInput: 'ManualInput',
+    FileUpload: 'FileUpload',
+    WebForm: 'WebForm',
+    ContactApi: 'ContactApi',
+    VerificationApi: 'VerificationApi',
+    FileVerificationApi: 'FileVerificationApi',
+    PilotBillingPlan: 'PilotBillingPlan',
+    PaidNewsletter: 'PaidNewsletter',
+} as const;
+export type ContactSource = typeof ContactSource[keyof typeof ContactSource];
 

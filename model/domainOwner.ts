@@ -9,10 +9,9 @@
  */
 
 
-export type DomainOwner = 'Current' | 'Parent';
-
 export const DomainOwner = {
-    Current: 'Current' as DomainOwner,
-    Parent: 'Parent' as DomainOwner
-};
+    Current: 'Current',
+    Parent: 'Parent',
+} as const;
+export type DomainOwner = typeof DomainOwner[keyof typeof DomainOwner];
 

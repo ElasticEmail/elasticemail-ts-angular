@@ -9,17 +9,16 @@
  */
 
 
-export type ContactStatus = 'Transactional' | 'Engaged' | 'Active' | 'Bounced' | 'Unsubscribed' | 'Abuse' | 'Inactive' | 'Stale' | 'NotConfirmed';
-
 export const ContactStatus = {
-    Transactional: 'Transactional' as ContactStatus,
-    Engaged: 'Engaged' as ContactStatus,
-    Active: 'Active' as ContactStatus,
-    Bounced: 'Bounced' as ContactStatus,
-    Unsubscribed: 'Unsubscribed' as ContactStatus,
-    Abuse: 'Abuse' as ContactStatus,
-    Inactive: 'Inactive' as ContactStatus,
-    Stale: 'Stale' as ContactStatus,
-    NotConfirmed: 'NotConfirmed' as ContactStatus
-};
+    Transactional: 'Transactional',
+    Engaged: 'Engaged',
+    Active: 'Active',
+    Bounced: 'Bounced',
+    Unsubscribed: 'Unsubscribed',
+    Abuse: 'Abuse',
+    Inactive: 'Inactive',
+    Stale: 'Stale',
+    NotConfirmed: 'NotConfirmed',
+} as const;
+export type ContactStatus = typeof ContactStatus[keyof typeof ContactStatus];
 

@@ -9,13 +9,12 @@
  */
 
 
-export type EmailValidationStatus = 'None' | 'Valid' | 'Unknown' | 'Risky' | 'Invalid';
-
 export const EmailValidationStatus = {
-    None: 'None' as EmailValidationStatus,
-    Valid: 'Valid' as EmailValidationStatus,
-    Unknown: 'Unknown' as EmailValidationStatus,
-    Risky: 'Risky' as EmailValidationStatus,
-    Invalid: 'Invalid' as EmailValidationStatus
-};
+    None: 'None',
+    Valid: 'Valid',
+    Unknown: 'Unknown',
+    Risky: 'Risky',
+    Invalid: 'Invalid',
+} as const;
+export type EmailValidationStatus = typeof EmailValidationStatus[keyof typeof EmailValidationStatus];
 
