@@ -9,13 +9,12 @@
  */
 
 
-export type VerificationStatus = 'Processing' | 'Ready' | 'Expired' | 'Verified' | 'Error';
-
 export const VerificationStatus = {
-    Processing: 'Processing' as VerificationStatus,
-    Ready: 'Ready' as VerificationStatus,
-    Expired: 'Expired' as VerificationStatus,
-    Verified: 'Verified' as VerificationStatus,
-    Error: 'Error' as VerificationStatus
-};
+    Processing: 'Processing',
+    Ready: 'Ready',
+    Expired: 'Expired',
+    Verified: 'Verified',
+    Error: 'Error',
+} as const;
+export type VerificationStatus = typeof VerificationStatus[keyof typeof VerificationStatus];
 

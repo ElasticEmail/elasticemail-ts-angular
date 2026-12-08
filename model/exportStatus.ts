@@ -12,12 +12,11 @@
 /**
  * Current status of the export.
  */
-export type ExportStatus = 'Error' | 'Loading' | 'Ready' | 'Expired';
-
 export const ExportStatus = {
-    Error: 'Error' as ExportStatus,
-    Loading: 'Loading' as ExportStatus,
-    Ready: 'Ready' as ExportStatus,
-    Expired: 'Expired' as ExportStatus
-};
+    Error: 'Error',
+    Loading: 'Loading',
+    Ready: 'Ready',
+    Expired: 'Expired',
+} as const;
+export type ExportStatus = typeof ExportStatus[keyof typeof ExportStatus];
 

@@ -9,11 +9,10 @@
  */
 
 
-export type ConsentTracking = 'Unknown' | 'Allow' | 'Deny';
-
 export const ConsentTracking = {
-    Unknown: 'Unknown' as ConsentTracking,
-    Allow: 'Allow' as ConsentTracking,
-    Deny: 'Deny' as ConsentTracking
-};
+    Unknown: 'Unknown',
+    Allow: 'Allow',
+    Deny: 'Deny',
+} as const;
+export type ConsentTracking = typeof ConsentTracking[keyof typeof ConsentTracking];
 

@@ -9,13 +9,12 @@
  */
 
 
-export type CertificateValidationStatus = 'ErrorOccured' | 'CertNotSet' | 'Valid' | 'NotValid' | 'InProgress';
-
 export const CertificateValidationStatus = {
-    ErrorOccured: 'ErrorOccured' as CertificateValidationStatus,
-    CertNotSet: 'CertNotSet' as CertificateValidationStatus,
-    Valid: 'Valid' as CertificateValidationStatus,
-    NotValid: 'NotValid' as CertificateValidationStatus,
-    InProgress: 'InProgress' as CertificateValidationStatus
-};
+    ErrorOccured: 'ErrorOccured',
+    CertNotSet: 'CertNotSet',
+    Valid: 'Valid',
+    NotValid: 'NotValid',
+    InProgress: 'InProgress',
+} as const;
+export type CertificateValidationStatus = typeof CertificateValidationStatus[keyof typeof CertificateValidationStatus];
 

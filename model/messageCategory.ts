@@ -9,25 +9,24 @@
  */
 
 
-export type MessageCategory = 'Unknown' | 'Ignore' | 'Spam' | 'BlackListed' | 'NoMailbox' | 'GreyListed' | 'Throttled' | 'Timeout' | 'ConnectionProblem' | 'SPFProblem' | 'AccountProblem' | 'DNSProblem' | 'NotDeliveredCancelled' | 'CodeError' | 'ManualCancel' | 'ConnectionTerminated' | 'NotDelivered';
-
 export const MessageCategory = {
-    Unknown: 'Unknown' as MessageCategory,
-    Ignore: 'Ignore' as MessageCategory,
-    Spam: 'Spam' as MessageCategory,
-    BlackListed: 'BlackListed' as MessageCategory,
-    NoMailbox: 'NoMailbox' as MessageCategory,
-    GreyListed: 'GreyListed' as MessageCategory,
-    Throttled: 'Throttled' as MessageCategory,
-    Timeout: 'Timeout' as MessageCategory,
-    ConnectionProblem: 'ConnectionProblem' as MessageCategory,
-    SpfProblem: 'SPFProblem' as MessageCategory,
-    AccountProblem: 'AccountProblem' as MessageCategory,
-    DnsProblem: 'DNSProblem' as MessageCategory,
-    NotDeliveredCancelled: 'NotDeliveredCancelled' as MessageCategory,
-    CodeError: 'CodeError' as MessageCategory,
-    ManualCancel: 'ManualCancel' as MessageCategory,
-    ConnectionTerminated: 'ConnectionTerminated' as MessageCategory,
-    NotDelivered: 'NotDelivered' as MessageCategory
-};
+    Unknown: 'Unknown',
+    Ignore: 'Ignore',
+    Spam: 'Spam',
+    BlackListed: 'BlackListed',
+    NoMailbox: 'NoMailbox',
+    GreyListed: 'GreyListed',
+    Throttled: 'Throttled',
+    Timeout: 'Timeout',
+    ConnectionProblem: 'ConnectionProblem',
+    SpfProblem: 'SPFProblem',
+    AccountProblem: 'AccountProblem',
+    DnsProblem: 'DNSProblem',
+    NotDeliveredCancelled: 'NotDeliveredCancelled',
+    CodeError: 'CodeError',
+    ManualCancel: 'ManualCancel',
+    ConnectionTerminated: 'ConnectionTerminated',
+    NotDelivered: 'NotDelivered',
+} as const;
+export type MessageCategory = typeof MessageCategory[keyof typeof MessageCategory];
 

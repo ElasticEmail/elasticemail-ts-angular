@@ -12,12 +12,11 @@
 /**
  * Type of body part
  */
-export type BodyContentType = 'HTML' | 'PlainText' | 'AMP' | 'CSS';
-
 export const BodyContentType = {
-    Html: 'HTML' as BodyContentType,
-    PlainText: 'PlainText' as BodyContentType,
-    Amp: 'AMP' as BodyContentType,
-    Css: 'CSS' as BodyContentType
-};
+    Html: 'HTML',
+    PlainText: 'PlainText',
+    Amp: 'AMP',
+    Css: 'CSS',
+} as const;
+export type BodyContentType = typeof BodyContentType[keyof typeof BodyContentType];
 

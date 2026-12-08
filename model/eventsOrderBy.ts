@@ -9,10 +9,9 @@
  */
 
 
-export type EventsOrderBy = 'DateDescending' | 'DateAscending';
-
 export const EventsOrderBy = {
-    DateDescending: 'DateDescending' as EventsOrderBy,
-    DateAscending: 'DateAscending' as EventsOrderBy
-};
+    DateDescending: 'DateDescending',
+    DateAscending: 'DateAscending',
+} as const;
+export type EventsOrderBy = typeof EventsOrderBy[keyof typeof EventsOrderBy];
 

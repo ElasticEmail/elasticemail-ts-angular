@@ -9,16 +9,15 @@
  */
 
 
-export type CampaignStatus = 'Deleted' | 'Active' | 'Processing' | 'Sending' | 'Completed' | 'Paused' | 'Cancelled' | 'Draft';
-
 export const CampaignStatus = {
-    Deleted: 'Deleted' as CampaignStatus,
-    Active: 'Active' as CampaignStatus,
-    Processing: 'Processing' as CampaignStatus,
-    Sending: 'Sending' as CampaignStatus,
-    Completed: 'Completed' as CampaignStatus,
-    Paused: 'Paused' as CampaignStatus,
-    Cancelled: 'Cancelled' as CampaignStatus,
-    Draft: 'Draft' as CampaignStatus
-};
+    Deleted: 'Deleted',
+    Active: 'Active',
+    Processing: 'Processing',
+    Sending: 'Sending',
+    Completed: 'Completed',
+    Paused: 'Paused',
+    Cancelled: 'Cancelled',
+    Draft: 'Draft',
+} as const;
+export type CampaignStatus = typeof CampaignStatus[keyof typeof CampaignStatus];
 

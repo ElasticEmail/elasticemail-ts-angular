@@ -12,10 +12,9 @@
 /**
  * How notifications are sent
  */
-export type WebhookDeliveryMethod = 'Get' | 'PostJson';
-
 export const WebhookDeliveryMethod = {
-    Get: 'Get' as WebhookDeliveryMethod,
-    PostJson: 'PostJson' as WebhookDeliveryMethod
-};
+    Get: 'Get',
+    PostJson: 'PostJson',
+} as const;
+export type WebhookDeliveryMethod = typeof WebhookDeliveryMethod[keyof typeof WebhookDeliveryMethod];
 

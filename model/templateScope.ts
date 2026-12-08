@@ -12,10 +12,9 @@
 /**
  * Visibility of a template
  */
-export type TemplateScope = 'Personal' | 'Global';
-
 export const TemplateScope = {
-    Personal: 'Personal' as TemplateScope,
-    Global: 'Global' as TemplateScope
-};
+    Personal: 'Personal',
+    Global: 'Global',
+} as const;
+export type TemplateScope = typeof TemplateScope[keyof typeof TemplateScope];
 

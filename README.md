@@ -359,13 +359,15 @@ More complete, runnable samples are in the **[Elastic Email examples repository]
 ## API reference
 
 <!-- BEGIN GENERATED:api-reference -->
-All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **115 endpoints** across 16 injectable services: `CampaignsService`, `ContactsService`, `DomainsService`, `EmailsService`, `EventsService`, `FilesService`, `InboundRouteService`, `ListsService`, `SecurityService`, `SegmentsService`, `StatisticsService`, `SubAccountsService`, `SuppressionsService`, `TemplatesService`, `VerificationsService` and `WebhookService`.
+All URIs are relative to `https://api.elasticemail.com/v4`. The SDK covers **117 endpoints** across 18 injectable services: `AccountService`, `AccountsService`, `CampaignsService`, `ContactsService`, `DomainsService`, `EmailsService`, `EventsService`, `FilesService`, `InboundRouteService`, `ListsService`, `SecurityService`, `SegmentsService`, `StatisticsService`, `SubAccountsService`, `SuppressionsService`, `TemplatesService`, `VerificationsService` and `WebhookService`.
 
 <details>
 <summary><strong>Show all endpoints</strong></summary>
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccountService* | [**accountGet**](api/account.service.ts) | **GET** /account | Load Account
+*AccountsService* | [**accountsGet**](api/accounts.service.ts) | **GET** /accounts | Load Available Accounts
 *CampaignsService* | [**campaignsAutomationByNameTriggerPost**](api/campaigns.service.ts) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact
 *CampaignsService* | [**campaignsByNameDelete**](api/campaigns.service.ts) | **DELETE** /campaigns/{name} | Delete Campaign
 *CampaignsService* | [**campaignsByNameGet**](api/campaigns.service.ts) | **GET** /campaigns/{name} | Load Campaign
@@ -491,14 +493,18 @@ Class | Method | HTTP request | Description
 All models are TypeScript interfaces (or `as const` enums) exported from the package root.
 
 <details>
-<summary><strong>Show all 99 models</strong></summary>
+<summary><strong>Show all 108 models</strong></summary>
 
  - [AccessLevel](model/accessLevel.ts)
+ - [Account](model/account.ts)
  - [AccountStatusEnum](model/accountStatusEnum.ts)
+ - [AccountSummary](model/accountSummary.ts)
  - [ApiKey](model/apiKey.ts)
  - [ApiKeyPayload](model/apiKeyPayload.ts)
+ - [BillingDetails](model/billingDetails.ts)
  - [BodyContentType](model/bodyContentType.ts)
  - [BodyPart](model/bodyPart.ts)
+ - [BrandingDetails](model/brandingDetails.ts)
  - [Campaign](model/campaign.ts)
  - [CampaignOptions](model/campaignOptions.ts)
  - [CampaignRecipient](model/campaignRecipient.ts)
@@ -543,9 +549,11 @@ All models are TypeScript interfaces (or `as const` enums) exported from the pac
  - [ExportFileFormats](model/exportFileFormats.ts)
  - [ExportLink](model/exportLink.ts)
  - [ExportStatus](model/exportStatus.ts)
+ - [FeatureDetails](model/featureDetails.ts)
  - [FileInfo](model/fileInfo.ts)
  - [FilePayload](model/filePayload.ts)
  - [FileUploadResult](model/fileUploadResult.ts)
+ - [IdentityDetails](model/identityDetails.ts)
  - [InboundPayload](model/inboundPayload.ts)
  - [InboundRoute](model/inboundRoute.ts)
  - [InboundRouteActionType](model/inboundRouteActionType.ts)
@@ -561,9 +569,11 @@ All models are TypeScript interfaces (or `as const` enums) exported from the pac
  - [NewApiKey](model/newApiKey.ts)
  - [NewSmtpCredentials](model/newSmtpCredentials.ts)
  - [Options](model/options.ts)
+ - [ProfileDetails](model/profileDetails.ts)
  - [RecipientEvent](model/recipientEvent.ts)
  - [Segment](model/segment.ts)
  - [SegmentPayload](model/segmentPayload.ts)
+ - [SendingDetails](model/sendingDetails.ts)
  - [SmtpCredentials](model/smtpCredentials.ts)
  - [SmtpCredentialsPayload](model/smtpCredentialsPayload.ts)
  - [SortOrderItem](model/sortOrderItem.ts)
@@ -584,6 +594,7 @@ All models are TypeScript interfaces (or `as const` enums) exported from the pac
  - [TrackingType](model/trackingType.ts)
  - [TrackingValidationStatus](model/trackingValidationStatus.ts)
  - [TransactionalRecipient](model/transactionalRecipient.ts)
+ - [UsageDetails](model/usageDetails.ts)
  - [Utm](model/utm.ts)
  - [VerificationFileResult](model/verificationFileResult.ts)
  - [VerificationFileResultDetails](model/verificationFileResultDetails.ts)
@@ -614,8 +625,8 @@ The SDK follows the Elastic Email API v4. Package versions are listed on [npm](h
 <summary>Build details</summary>
 
 - API version: 4.0.0
-- SDK version: 4.4.0
-- Generator version: 7.11.0
+- SDK version: 4.5.0
+- Generator version: 7.27.0
 - Build package: `org.openapitools.codegen.languages.TypeScriptAngularClientCodegen`
 
 </details>

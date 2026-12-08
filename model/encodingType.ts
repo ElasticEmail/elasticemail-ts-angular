@@ -12,15 +12,14 @@
 /**
  * Encoding type for the email headers
  */
-export type EncodingType = 'UserProvided' | 'None' | 'Raw7bit' | 'Raw8bit' | 'QuotedPrintable' | 'Base64' | 'Uue';
-
 export const EncodingType = {
-    UserProvided: 'UserProvided' as EncodingType,
-    None: 'None' as EncodingType,
-    Raw7bit: 'Raw7bit' as EncodingType,
-    Raw8bit: 'Raw8bit' as EncodingType,
-    QuotedPrintable: 'QuotedPrintable' as EncodingType,
-    Base64: 'Base64' as EncodingType,
-    Uue: 'Uue' as EncodingType
-};
+    UserProvided: 'UserProvided',
+    None: 'None',
+    Raw7bit: 'Raw7bit',
+    Raw8bit: 'Raw8bit',
+    QuotedPrintable: 'QuotedPrintable',
+    Base64: 'Base64',
+    Uue: 'Uue',
+} as const;
+export type EncodingType = typeof EncodingType[keyof typeof EncodingType];
 
