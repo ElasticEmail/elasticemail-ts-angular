@@ -10,9 +10,9 @@ This example sends one bulk job: every recipient gets a personal copy, with merg
 ## Preparation
 
 1. Install the SDK: `npm install @elasticemail/elasticemail-client-ts-angular`.
-2. Create an API key with the **SendHttp** access level in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
+2. Create an API key with the **SendHttp** access level in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
 3. Provide `HttpClient` and a `Configuration` that reads `process.env.ELASTICEMAIL_API_KEY`, as shown in [Configure the client](../README.md#configure-the-client).
-4. Use a sender address on a domain you have [verified](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+4. Use a sender address on a domain you have [verified](https://docs.elasticemail.com/docs/verify-domain).
 
 Then create `sendBulkEmails.ts` with the code below and replace the sample values (email addresses, names) with your own.
 

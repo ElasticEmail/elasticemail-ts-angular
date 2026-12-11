@@ -41,8 +41,8 @@ export async function sendTransactionalEmails(): Promise<void> {
 
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
+    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
       console.error(`Elastic Email API error ${error.status}:`, error.error);

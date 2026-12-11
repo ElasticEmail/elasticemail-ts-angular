@@ -10,7 +10,7 @@ This example creates a contact list. `Emails` are existing contacts to put on it
 ## Preparation
 
 1. Install the SDK: `npm install @elasticemail/elasticemail-client-ts-angular`.
-2. Create an API key with the **ModifyContacts** access level in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
+2. Create an API key with the **ModifyContacts** access level in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
 3. Provide `HttpClient` and a `Configuration` that reads `process.env.ELASTICEMAIL_API_KEY`, as shown in [Configure the client](../README.md#configure-the-client).
 
 Then create `addList.ts` with the code below and replace the sample values (email addresses, names) with your own.
