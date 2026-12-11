@@ -10,7 +10,7 @@ This example loads account-wide delivery statistics for a date range.
 ## Preparation
 
 1. Install the SDK: `npm install @elasticemail/elasticemail-client-ts-angular`.
-2. Create an API key with the **ViewReports** access level in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
+2. Create an API key with the **ViewReports** access level in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
 3. Provide `HttpClient` and a `Configuration` that reads `process.env.ELASTICEMAIL_API_KEY`, as shown in [Configure the client](../README.md#configure-the-client).
 
 Then create `loadStatistics.ts` with the code below and replace the sample values (email addresses, names) with your own.
@@ -36,18 +36,24 @@ export async function loadStatistics(): Promise<void> {
 Set the date range in the `YYYY-MM-DDThh:mm:ss` format. The end date is optional: call `statisticsGet(from)` to get everything since the start date.
 
 ```typescript
-  const from = '2022-01-01T00:00:00';
-  const to = '2022-01-30T00:00:00';
+  const from = '2026-11-01T00:00:00';
+  const to = '2026-11-30T00:00:00'; // optional
 ```
 
-Call `statisticsGet` and print the result.
+Call `statisticsGet` and print the main counters: recipients, delivered, opened, clicked, bounced and unsubscribed.
 
 If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
 
 ```typescript
   try {
     const stats = await firstValueFrom(statistics.statisticsGet(from, to));
-    console.log(`From ${from} to ${to}:`, stats);
+    console.log('Statistics from 2026-11-01 to 2026-11-30');
+    console.log(`Recipients: ${stats.Recipients}`);
+    console.log(`Delivered: ${stats.Delivered}`);
+    console.log(`Opened: ${stats.Opened}`);
+    console.log(`Clicked: ${stats.Clicked}`);
+    console.log(`Bounced: ${stats.Bounced}`);
+    console.log(`Unsubscribed: ${stats.Unsubscribed}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
       console.error(`Elastic Email API error ${error.status}:`, error.error);
@@ -79,12 +85,18 @@ import { StatisticsService } from '@elasticemail/elasticemail-client-ts-angular'
 export async function loadStatistics(): Promise<void> {
   const statistics = inject(StatisticsService);
 
-  const from = '2022-01-01T00:00:00';
-  const to = '2022-01-30T00:00:00';
+  const from = '2026-11-01T00:00:00';
+  const to = '2026-11-30T00:00:00'; // optional
 
   try {
     const stats = await firstValueFrom(statistics.statisticsGet(from, to));
-    console.log(`From ${from} to ${to}:`, stats);
+    console.log('Statistics from 2026-11-01 to 2026-11-30');
+    console.log(`Recipients: ${stats.Recipients}`);
+    console.log(`Delivered: ${stats.Delivered}`);
+    console.log(`Opened: ${stats.Opened}`);
+    console.log(`Clicked: ${stats.Clicked}`);
+    console.log(`Bounced: ${stats.Bounced}`);
+    console.log(`Unsubscribed: ${stats.Unsubscribed}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
       console.error(`Elastic Email API error ${error.status}:`, error.error);

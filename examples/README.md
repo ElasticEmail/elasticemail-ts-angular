@@ -13,7 +13,7 @@ npm install @elasticemail/elasticemail-client-ts-angular
 
 The SDK needs Angular 19 (`@angular/core`, `@angular/common`) and RxJS 7.
 
-Create an API key in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings), with the access level the example needs (see the table below), and put it in the `ELASTICEMAIL_API_KEY` environment variable. Sends need a sender address on a [verified domain](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+Create an API key in your [API settings](https://docs.elasticemail.com/docs/create-api-key), with the access level the example needs (see the table below), and put it in the `ELASTICEMAIL_API_KEY` environment variable. Sends need a sender address on a [verified domain](https://docs.elasticemail.com/docs/verify-domain).
 
 ## Configure the client
 

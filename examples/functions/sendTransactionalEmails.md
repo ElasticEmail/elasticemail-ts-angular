@@ -10,9 +10,9 @@ This example sends a transactional email: a message triggered by something the r
 ## Preparation
 
 1. Install the SDK: `npm install @elasticemail/elasticemail-client-ts-angular`.
-2. Create an API key with the **SendHttp** access level in your [API settings](https://help.elasticemail.com/en/articles/4799160-api-settings) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
+2. Create an API key with the **SendHttp** access level in your [API settings](https://docs.elasticemail.com/docs/create-api-key) and put it in the `ELASTICEMAIL_API_KEY` environment variable.
 3. Provide `HttpClient` and a `Configuration` that reads `process.env.ELASTICEMAIL_API_KEY`, as shown in [Configure the client](../README.md#configure-the-client).
-4. Use a sender address on a domain you have [verified](https://help.elasticemail.com/en/articles/4934400-how-to-verify-your-domain).
+4. Use a sender address on a domain you have [verified](https://docs.elasticemail.com/docs/verify-domain).
 
 Then create `sendTransactionalEmails.ts` with the code below and replace the sample values (email addresses, names) with your own.
 
@@ -64,15 +64,15 @@ Create an idempotency key with `crypto.randomUUID()`. Pass the same key only whe
   const idempotencyKey = crypto.randomUUID();
 ```
 
-Call `emailsTransactionalPost` with the message and the key, and print the key next to the `TransactionID`.
+Call `emailsTransactionalPost` with the message and the key, and print the `TransactionID` and the key.
 
 If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
 
 ```typescript
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
+    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
       console.error(`Elastic Email API error ${error.status}:`, error.error);
@@ -128,8 +128,8 @@ export async function sendTransactionalEmails(): Promise<void> {
 
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
+    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
       console.error(`Elastic Email API error ${error.status}:`, error.error);
