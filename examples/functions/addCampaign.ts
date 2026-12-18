@@ -11,12 +11,12 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Campaign, CampaignsService, CampaignStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { CampaignsService, CampaignStatus, CampaignToSave } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addCampaign(): Promise<void> {
   const campaigns = inject(CampaignsService);
 
-  const campaign: Campaign = {
+  const campaign: CampaignToSave = {
     Name: 'hello campaign',
     Status: CampaignStatus.Draft,
     Content: [
@@ -34,10 +34,10 @@ export async function addCampaign(): Promise<void> {
 
   try {
     const result = await firstValueFrom(campaigns.campaignsPost(campaign));
-    console.log(result);
+    console.log(result.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

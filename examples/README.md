@@ -117,22 +117,22 @@ File names use the same camelCase names as the examples in the other Elastic Ema
 | [addContacts](functions/addContacts.ts) ([walkthrough](functions/addContacts.md)) | Add contacts to a list | `ContactsService.contactsPost` | ModifyContacts |
 | [addList](functions/addList.ts) ([walkthrough](functions/addList.md)) | Create a contact list | `ListsService.listsPost` | ModifyContacts |
 | [addTemplate](functions/addTemplate.ts) ([walkthrough](functions/addTemplate.md)) | Create a template | `TemplatesService.templatesPost` | ModifyTemplates |
-| [deleteCampaign](functions/deleteCampaign.ts) ([walkthrough](functions/deleteCampaign.md)) | Delete a campaign | `CampaignsService.campaignsByNameDelete` | ModifyCampaigns |
+| [deleteCampaign](functions/deleteCampaign.ts) ([walkthrough](functions/deleteCampaign.md)) | Delete a campaign | `CampaignsService.campaignsByCampaignnameDelete` | ModifyCampaigns |
 | [deleteContact](functions/deleteContact.ts) ([walkthrough](functions/deleteContact.md)) | Delete one contact by email | `ContactsService.contactsByEmailDelete` | ModifyContacts |
 | [deleteContacts](functions/deleteContacts.ts) ([walkthrough](functions/deleteContacts.md)) | Delete several contacts at once | `ContactsService.contactsDeletePost` | ModifyContacts |
-| [deleteList](functions/deleteList.ts) ([walkthrough](functions/deleteList.md)) | Delete a contact list | `ListsService.listsByNameDelete` | ModifyContacts |
-| [deleteTemplate](functions/deleteTemplate.ts) ([walkthrough](functions/deleteTemplate.md)) | Delete a template | `TemplatesService.templatesByNameDelete` | ModifyTemplates |
-| [exportContacts](functions/exportContacts.ts) ([walkthrough](functions/exportContacts.md)) | Export contacts to a CSV file | `ContactsService.contactsExportPost` | Export |
-| [loadCampaign](functions/loadCampaign.ts) ([walkthrough](functions/loadCampaign.md)) | Load a campaign | `CampaignsService.campaignsByNameGet` | ViewCampaigns |
+| [deleteList](functions/deleteList.ts) ([walkthrough](functions/deleteList.md)) | Delete a contact list | `ListsService.listsByListnameDelete` | ModifyContacts |
+| [deleteTemplate](functions/deleteTemplate.ts) ([walkthrough](functions/deleteTemplate.md)) | Delete a template | `TemplatesService.templatesByTemplatenameDelete` | ModifyTemplates |
+| [exportContacts](functions/exportContacts.ts) ([walkthrough](functions/exportContacts.md)) | Export contacts to a CSV file | `ContactsService.contactsExportAllPost` | Export |
+| [loadCampaign](functions/loadCampaign.ts) ([walkthrough](functions/loadCampaign.md)) | Load a campaign | `CampaignsService.campaignsByCampaignnameGet` | ViewCampaigns |
 | [loadCampaignsStats](functions/loadCampaignsStats.ts) ([walkthrough](functions/loadCampaignsStats.md)) | Load campaign statistics | `StatisticsService.statisticsCampaignsGet` | ViewChannels |
 | [loadChannelsStats](functions/loadChannelsStats.ts) ([walkthrough](functions/loadChannelsStats.md)) | Load channel statistics | `StatisticsService.statisticsChannelsGet` | ViewChannels |
-| [loadList](functions/loadList.ts) ([walkthrough](functions/loadList.md)) | Load a contact list | `ListsService.listsByNameGet` | ViewContacts |
+| [loadList](functions/loadList.ts) ([walkthrough](functions/loadList.md)) | Load a contact list | `ListsService.listsByListnameGet` | ViewContacts |
 | [loadStatistics](functions/loadStatistics.ts) ([walkthrough](functions/loadStatistics.md)) | Load account statistics for a date range | `StatisticsService.statisticsGet` | ViewReports |
-| [loadTemplate](functions/loadTemplate.ts) ([walkthrough](functions/loadTemplate.md)) | Load a template | `TemplatesService.templatesByNameGet` | ViewTemplates |
+| [loadTemplate](functions/loadTemplate.ts) ([walkthrough](functions/loadTemplate.md)) | Load a template | `TemplatesService.templatesByTemplatenameGet` | ViewTemplates |
 | [sendBulkEmails](functions/sendBulkEmails.ts) ([walkthrough](functions/sendBulkEmails.md)) | Send a bulk email with merge fields | `EmailsService.emailsPost` | SendHttp |
 | [sendTransactionalEmails](functions/sendTransactionalEmails.ts) ([walkthrough](functions/sendTransactionalEmails.md)) | Send a transactional email | `EmailsService.emailsTransactionalPost` | SendHttp |
-| [sendTransactionalEmailsWithAttachment](functions/sendTransactionalEmailsWithAttachment.ts) ([walkthrough](functions/sendTransactionalEmailsWithAttachment.md)) | Send a transactional email with a PDF attached | `EmailsService.emailsTransactionalPost` | SendHttp |
-| [updateCampaign](functions/updateCampaign.ts) ([walkthrough](functions/updateCampaign.md)) | Update a campaign | `CampaignsService.campaignsByNamePut` | ModifyCampaigns |
+| [sendTransactionalEmailsWithAttachment](functions/sendTransactionalEmailsWithAttachment.ts) ([walkthrough](functions/sendTransactionalEmailsWithAttachment.md)) | Send a transactional email with a PDF attached | `EmailsService.emailsTransactionalWithAttachmentsPost` | SendHttp |
+| [updateCampaign](functions/updateCampaign.ts) ([walkthrough](functions/updateCampaign.md)) | Update a campaign | `CampaignsService.campaignsByCampaignnamePut` | ModifyCampaigns |
 | [uploadContacts](functions/uploadContacts.ts) ([walkthrough](functions/uploadContacts.md)) | Import contacts from a CSV file | `ContactsService.contactsImportPost` | ModifyContacts |
 
-The send examples pass an `Idempotency-Key` (a `crypto.randomUUID()`) as the second argument of `emailsTransactionalPost` / `emailsPost`, so retrying a send that timed out can't deliver it twice. They print the key next to the `TransactionID`. See [Retry a send safely](../README.md#retry-a-send-safely-idempotency-key).
+The send examples pass an `Idempotency-Key` (a `crypto.randomUUID()`) as an argument of `emailsTransactionalPost`, `emailsTransactionalWithAttachmentsPost` and `emailsPost`, so retrying a send that timed out can't deliver it twice. They print the key next to the `TransactionId` from the response's `data`. See [Retry a send safely](../README.md#retry-a-send-safely-idempotency-key).

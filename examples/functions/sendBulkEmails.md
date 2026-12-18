@@ -2,7 +2,7 @@
 
 *Required Access Level: SendHttp*
 
-This example sends one bulk job: every recipient gets a personal copy, with merge fields such as `{name}` filled in from that recipient's `Fields`. Use it for many recipients; for one message to a few people, see [sendTransactionalEmails](sendTransactionalEmails.md).
+This example sends one bulk job: every recipient gets a personal copy, with merge fields such as `{name}` filled in from that recipient's `Fields` (`Name`/`Value` pairs). Use it for many recipients; for one message to a few people, see [sendTransactionalEmails](sendTransactionalEmails.md).
 
 > [!IMPORTANT]
 > Run this on a server only: in [Angular SSR](https://angular.dev/guide/ssr) server code or a Node script, never in browser code. Anything in your browser bundle can be read by anyone who loads the page, and the browser can't read environment variables anyway. A browser app should call your own backend, which calls Elastic Email.
@@ -25,8 +25,8 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
-  EmailMessageData,
+  BulkEmail,
+  EmailBodyType,
   EmailsService,
 } from '@elasticemail/elasticemail-client-ts-angular';
 ```
@@ -41,17 +41,17 @@ export async function sendBulkEmails(): Promise<void> {
 Describe the message: the recipients with their merge fields, the sender (`From` must be on a domain you have verified), the subject, and both an HTML and a plain-text body.
 
 ```typescript
-  const message: EmailMessageData = {
+  const message: BulkEmail = {
     Recipients: [
-      { Email: 'johnsmith@domain.com', Fields: { name: 'John' } },
+      { Email: 'johnsmith@domain.com', Fields: [{ Name: 'name', Value: 'John' }] },
     ],
     Content: {
       From: 'myemail@domain.com',
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
       ],
     },
   };
@@ -64,18 +64,18 @@ Create an idempotency key with `crypto.randomUUID()`. Pass the same key only whe
   const idempotencyKey = crypto.randomUUID();
 ```
 
-Call `emailsPost` with the message and the key, and print the key next to the `TransactionID`.
+Call `emailsPost` with the message and the key, and print the key next to the `TransactionId` from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const result = await firstValueFrom(emails.emailsPost(message, idempotencyKey));
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
+    console.log(`TransactionID: ${result.data.TransactionId}, MessageID: ${result.data.MessageId}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -101,25 +101,25 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
-  EmailMessageData,
+  BulkEmail,
+  EmailBodyType,
   EmailsService,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function sendBulkEmails(): Promise<void> {
   const emails = inject(EmailsService);
 
-  const message: EmailMessageData = {
+  const message: BulkEmail = {
     Recipients: [
-      { Email: 'johnsmith@domain.com', Fields: { name: 'John' } },
+      { Email: 'johnsmith@domain.com', Fields: [{ Name: 'name', Value: 'John' }] },
     ],
     Content: {
       From: 'myemail@domain.com',
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
       ],
     },
   };
@@ -130,10 +130,10 @@ export async function sendBulkEmails(): Promise<void> {
   try {
     const result = await firstValueFrom(emails.emailsPost(message, idempotencyKey));
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
+    console.log(`TransactionID: ${result.data.TransactionId}, MessageID: ${result.data.MessageId}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

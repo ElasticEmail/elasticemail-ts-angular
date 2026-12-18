@@ -17,17 +17,19 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { EmailData } from '../model/emailData';
+import { Api5Problem } from '../model/api5Problem';
 // @ts-ignore
-import { EmailJobStatus } from '../model/emailJobStatus';
+import { BulkEmail } from '../model/bulkEmail';
 // @ts-ignore
-import { EmailMessageData } from '../model/emailMessageData';
+import { EmailMessageApi5Envelope } from '../model/emailMessageApi5Envelope';
 // @ts-ignore
-import { EmailSend } from '../model/emailSend';
+import { EmailSendResultApi5Envelope } from '../model/emailSendResultApi5Envelope';
 // @ts-ignore
-import { EmailTransactionalMessageData } from '../model/emailTransactionalMessageData';
+import { EmailTransactionStatusApi5Envelope } from '../model/emailTransactionStatusApi5Envelope';
 // @ts-ignore
-import { MergeEmailPayload } from '../model/mergeEmailPayload';
+import { MergeFileEmail } from '../model/mergeFileEmail';
+// @ts-ignore
+import { TransactionalEmail } from '../model/transactionalEmail';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -47,28 +49,33 @@ export class EmailsService extends BaseService {
 
     /**
      * View Email
-     * Returns email details for viewing or rendering. Required Access Level: None
-     * @endpoint get /emails/{msgid}/view
-     * @param msgid Message identifier
+     * Returns one sent email: its content, the files it carried and what happened to it. The content of older emails is no longer kept. Required Access Level: ViewReports
+     * @endpoint get /emails/{messageId}/view
+     * @param messageId The email\&#39;s message id, as a single-recipient send or the status operation returns it.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public emailsByMsgidViewGet(msgid: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailData>;
-    public emailsByMsgidViewGet(msgid: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailData>>;
-    public emailsByMsgidViewGet(msgid: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailData>>;
-    public emailsByMsgidViewGet(msgid: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (msgid === null || msgid === undefined) {
-            throw new Error('Required parameter msgid was null or undefined when calling emailsByMsgidViewGet.');
+    public emailsByMessageidViewGet(messageId: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailMessageApi5Envelope>;
+    public emailsByMessageidViewGet(messageId: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailMessageApi5Envelope>>;
+    public emailsByMessageidViewGet(messageId: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailMessageApi5Envelope>>;
+    public emailsByMessageidViewGet(messageId: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (messageId === null || messageId === undefined) {
+            throw new Error('Required parameter messageId was null or undefined when calling emailsByMessageidViewGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -90,9 +97,9 @@ export class EmailsService extends BaseService {
             }
         }
 
-        let localVarPath = `/emails/${this.configuration.encodeParam({name: "msgid", value: msgid, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/view`;
+        let localVarPath = `/emails/${this.configuration.encodeParam({name: "messageId", value: messageId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/view`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailData>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailMessageApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -106,38 +113,31 @@ export class EmailsService extends BaseService {
     }
 
     /**
-     * Get Status
-     * Get status details of an email transaction. Required Access Level: ViewReports
-     * @endpoint get /emails/{transactionid}/status
-     * @param transactionid Transaction identifier
-     * @param showFailed Include Bounced email addresses.
-     * @param showSent Include Sent email addresses.
-     * @param showDelivered Include all delivered email addresses.
-     * @param showPending Include Ready to send email addresses.
-     * @param showOpened Include Opened email addresses.
-     * @param showClicked Include Clicked email addresses.
-     * @param showAbuse Include Reported as abuse email addresses.
-     * @param showUnsubscribed Include Unsubscribed email addresses.
-     * @param showErrors Include error messages for bounced emails.
-     * @param showMessageIDs Include all MessageIDs for this transaction
+     * Get Send Status
+     * Says what has happened to a send: how far it has got, how many emails were delivered, and which recipients were not delivered and why. While the send is still going, the response\&#39;s poll says when to ask again. Required Access Level: ViewReports
+     * @endpoint get /emails/{transactionId}/status
+     * @param transactionId The TransactionId the send returned.
+     * @param includeRecipients Whether to list the addresses behind each count.
+     * @param includeMessageIds Whether to list the message id of every email in the send.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public emailsByTransactionidStatusGet(transactionid: string, showFailed?: boolean, showSent?: boolean, showDelivered?: boolean, showPending?: boolean, showOpened?: boolean, showClicked?: boolean, showAbuse?: boolean, showUnsubscribed?: boolean, showErrors?: boolean, showMessageIDs?: boolean, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailJobStatus>;
-    public emailsByTransactionidStatusGet(transactionid: string, showFailed?: boolean, showSent?: boolean, showDelivered?: boolean, showPending?: boolean, showOpened?: boolean, showClicked?: boolean, showAbuse?: boolean, showUnsubscribed?: boolean, showErrors?: boolean, showMessageIDs?: boolean, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailJobStatus>>;
-    public emailsByTransactionidStatusGet(transactionid: string, showFailed?: boolean, showSent?: boolean, showDelivered?: boolean, showPending?: boolean, showOpened?: boolean, showClicked?: boolean, showAbuse?: boolean, showUnsubscribed?: boolean, showErrors?: boolean, showMessageIDs?: boolean, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailJobStatus>>;
-    public emailsByTransactionidStatusGet(transactionid: string, showFailed?: boolean, showSent?: boolean, showDelivered?: boolean, showPending?: boolean, showOpened?: boolean, showClicked?: boolean, showAbuse?: boolean, showUnsubscribed?: boolean, showErrors?: boolean, showMessageIDs?: boolean, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (transactionid === null || transactionid === undefined) {
-            throw new Error('Required parameter transactionid was null or undefined when calling emailsByTransactionidStatusGet.');
+    public emailsByTransactionidStatusGet(transactionId: string, includeRecipients?: boolean, includeMessageIds?: boolean, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailTransactionStatusApi5Envelope>;
+    public emailsByTransactionidStatusGet(transactionId: string, includeRecipients?: boolean, includeMessageIds?: boolean, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailTransactionStatusApi5Envelope>>;
+    public emailsByTransactionidStatusGet(transactionId: string, includeRecipients?: boolean, includeMessageIds?: boolean, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailTransactionStatusApi5Envelope>>;
+    public emailsByTransactionidStatusGet(transactionId: string, includeRecipients?: boolean, includeMessageIds?: boolean, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (transactionId === null || transactionId === undefined) {
+            throw new Error('Required parameter transactionId was null or undefined when calling emailsByTransactionidStatusGet.');
         }
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(
             localVarQueryParameters,
-            'showFailed',
-            <any>showFailed,
+            'includeRecipients',
+            <any>includeRecipients,
             QueryParamStyle.Form,
             true,
         );
@@ -145,92 +145,24 @@ export class EmailsService extends BaseService {
 
         localVarQueryParameters = this.addToHttpParams(
             localVarQueryParameters,
-            'showSent',
-            <any>showSent,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showDelivered',
-            <any>showDelivered,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showPending',
-            <any>showPending,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showOpened',
-            <any>showOpened,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showClicked',
-            <any>showClicked,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showAbuse',
-            <any>showAbuse,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showUnsubscribed',
-            <any>showUnsubscribed,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showErrors',
-            <any>showErrors,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'showMessageIDs',
-            <any>showMessageIDs,
+            'includeMessageIds',
+            <any>includeMessageIds,
             QueryParamStyle.Form,
             true,
         );
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -252,9 +184,9 @@ export class EmailsService extends BaseService {
             }
         }
 
-        let localVarPath = `/emails/${this.configuration.encodeParam({name: "transactionid", value: transactionid, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/status`;
+        let localVarPath = `/emails/${this.configuration.encodeParam({name: "transactionId", value: transactionId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/status`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailJobStatus>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailTransactionStatusApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -269,47 +201,42 @@ export class EmailsService extends BaseService {
     }
 
     /**
-     * Send Bulk Emails CSV
-     * Send to a list of contacts submitted in a CSV data file. The first column in the CSV must be the email address and the CSV must contain a header row. Additional fields can be included with a named header row and can be merged with the template using {merge} tags in the content.                           Example CSV:                           email, firstname, lastname              test1@gmail.com, michael, smith              test2@gmail.com, janet, smith                           Merge file must not be empty. Required Access Level: SendHttp
-     * @endpoint post /emails/mergefile
-     * @param mergeEmailPayload Email data
+     * Send Email To A CSV File
+     * Sends the email separately to each recipient listed in a CSV file sent with the request, each copy merged with the fields of the recipient\&#39;s row. The CSV is the \&#39;files\&#39; part whose file name the message gives as MergeFileName; any other files are attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Send the request as multipart/form-data, not JSON: first a \&#39;message\&#39; part holding the JSON metadata, then one \&#39;files\&#39; part per file, carrying the file\&#39;s raw bytes rather than base64. Required Access Level: SendHttp
+     * @endpoint post /emails/merge-file
+     * @param message 
+     * @param files The CSV of recipients, then any files to attach, one part per file, each with a file name.
      * @param idempotencyKey Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    // Pre-4.4.0 overloads, without the header parameters (listed first, see the implementation).
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, idempotencyKey?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, idempotencyKey?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, idempotencyKey?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsMergefilePost(mergeEmailPayload: MergeEmailPayload, idempotencyKey?: string, observe?: any, reportProgress?: any, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        // Map the pre-4.4.0 call shape (payload, observe?, reportProgress?, options?) onto the current parameters.
-        if (typeof observe === 'boolean' || (reportProgress !== null && typeof reportProgress === 'object') ||
-            (observe === undefined && (idempotencyKey === 'body' || idempotencyKey === 'response' || idempotencyKey === 'events'))) {
-            options = reportProgress;
-            reportProgress = observe;
-            observe = idempotencyKey;
-            idempotencyKey = undefined;
+    public emailsMergeFilePost(message: MergeFileEmail, files: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSendResultApi5Envelope>;
+    public emailsMergeFilePost(message: MergeFileEmail, files: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSendResultApi5Envelope>>;
+    public emailsMergeFilePost(message: MergeFileEmail, files: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSendResultApi5Envelope>>;
+    public emailsMergeFilePost(message: MergeFileEmail, files: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (message === null || message === undefined) {
+            throw new Error('Required parameter message was null or undefined when calling emailsMergeFilePost.');
         }
-        observe = observe ?? 'body';
-        reportProgress = reportProgress ?? false;
-        if (mergeEmailPayload === null || mergeEmailPayload === undefined) {
-            throw new Error('Required parameter mergeEmailPayload was null or undefined when calling emailsMergefilePost.');
+        if (files === null || files === undefined) {
+            throw new Error('Required parameter files was null or undefined when calling emailsMergeFilePost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
         if (idempotencyKey !== undefined && idempotencyKey !== null) {
             localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
         }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -319,14 +246,32 @@ export class EmailsService extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
-
         // to determine the Content-Type header
         const consumes: string[] = [
-            'application/json'
+            'multipart/form-data'
         ];
-        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
-        if (httpContentTypeSelected !== undefined) {
-            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+
+        const canConsumeForm = this.canConsumeForm(consumes);
+
+        let localVarFormParams: { append(param: string, value: any): any; };
+        let localVarUseForm = false;
+        let localVarConvertFormParamsToString = false;
+        // use FormData to transmit files using content-type "multipart/form-data"
+        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
+        localVarUseForm = canConsumeForm;
+        if (localVarUseForm) {
+            localVarFormParams = new FormData();
+        } else {
+            localVarFormParams = new HttpParams({encoder: this.encoder});
+        }
+
+        if (message !== undefined) {
+            localVarFormParams = localVarFormParams.append('message', localVarUseForm ? new Blob([JSON.stringify(message)], {type: 'application/json'}) : <any>message) as any || localVarFormParams;
+        }
+        if (files) {
+            files.forEach((element) => {
+                localVarFormParams = localVarFormParams.append('files', <any>element) as any || localVarFormParams;
+            })
         }
 
         let responseType_: 'text' | 'json' | 'blob' = 'json';
@@ -340,12 +285,12 @@ export class EmailsService extends BaseService {
             }
         }
 
-        let localVarPath = `/emails/mergefile`;
+        let localVarPath = `/emails/merge-file`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailSend>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailSendResultApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: mergeEmailPayload,
+                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -357,47 +302,38 @@ export class EmailsService extends BaseService {
     }
 
     /**
-     * Send Bulk Emails
-     * Send bulk merge email. Required Access Level: SendHttp
+     * Send Bulk Email
+     * Sends the email separately to each recipient, each copy merged with that recipient\&#39;s fields. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use /emails/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp
      * @endpoint post /emails
-     * @param emailMessageData Email data
+     * @param bulkEmail The email to send.
      * @param idempotencyKey Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    // Pre-4.4.0 overloads, without the header parameters (listed first, see the implementation).
-    public emailsPost(emailMessageData: EmailMessageData, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsPost(emailMessageData: EmailMessageData, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsPost(emailMessageData: EmailMessageData, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsPost(emailMessageData: EmailMessageData, idempotencyKey?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsPost(emailMessageData: EmailMessageData, idempotencyKey?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsPost(emailMessageData: EmailMessageData, idempotencyKey?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsPost(emailMessageData: EmailMessageData, idempotencyKey?: string, observe?: any, reportProgress?: any, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        // Map the pre-4.4.0 call shape (payload, observe?, reportProgress?, options?) onto the current parameters.
-        if (typeof observe === 'boolean' || (reportProgress !== null && typeof reportProgress === 'object') ||
-            (observe === undefined && (idempotencyKey === 'body' || idempotencyKey === 'response' || idempotencyKey === 'events'))) {
-            options = reportProgress;
-            reportProgress = observe;
-            observe = idempotencyKey;
-            idempotencyKey = undefined;
-        }
-        observe = observe ?? 'body';
-        reportProgress = reportProgress ?? false;
-        if (emailMessageData === null || emailMessageData === undefined) {
-            throw new Error('Required parameter emailMessageData was null or undefined when calling emailsPost.');
+    public emailsPost(bulkEmail: BulkEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSendResultApi5Envelope>;
+    public emailsPost(bulkEmail: BulkEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSendResultApi5Envelope>>;
+    public emailsPost(bulkEmail: BulkEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSendResultApi5Envelope>>;
+    public emailsPost(bulkEmail: BulkEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (bulkEmail === null || bulkEmail === undefined) {
+            throw new Error('Required parameter bulkEmail was null or undefined when calling emailsPost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
         if (idempotencyKey !== undefined && idempotencyKey !== null) {
             localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
         }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -430,10 +366,10 @@ export class EmailsService extends BaseService {
 
         let localVarPath = `/emails`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailSend>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailSendResultApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: emailMessageData,
+                body: bulkEmail,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -446,46 +382,37 @@ export class EmailsService extends BaseService {
 
     /**
      * Send Transactional Email
-     * Send transactional emails (recipients will be known to each other). Required Access Level: SendHttp
+     * Sends one email to a few recipients who all see one another. The response says the send was accepted; follow its poll to learn whether it was delivered. To attach files sent with the request, use the operation at /emails/transactional/with-attachments, which takes the same message as multipart/form-data. Required Access Level: SendHttp
      * @endpoint post /emails/transactional
-     * @param emailTransactionalMessageData Email data
+     * @param transactionalEmail The email to send.
      * @param idempotencyKey Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    // Pre-4.4.0 overloads, without the header parameters (listed first, see the implementation).
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, idempotencyKey?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSend>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, idempotencyKey?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSend>>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, idempotencyKey?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSend>>;
-    public emailsTransactionalPost(emailTransactionalMessageData: EmailTransactionalMessageData, idempotencyKey?: string, observe?: any, reportProgress?: any, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        // Map the pre-4.4.0 call shape (payload, observe?, reportProgress?, options?) onto the current parameters.
-        if (typeof observe === 'boolean' || (reportProgress !== null && typeof reportProgress === 'object') ||
-            (observe === undefined && (idempotencyKey === 'body' || idempotencyKey === 'response' || idempotencyKey === 'events'))) {
-            options = reportProgress;
-            reportProgress = observe;
-            observe = idempotencyKey;
-            idempotencyKey = undefined;
-        }
-        observe = observe ?? 'body';
-        reportProgress = reportProgress ?? false;
-        if (emailTransactionalMessageData === null || emailTransactionalMessageData === undefined) {
-            throw new Error('Required parameter emailTransactionalMessageData was null or undefined when calling emailsTransactionalPost.');
+    public emailsTransactionalPost(transactionalEmail: TransactionalEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSendResultApi5Envelope>;
+    public emailsTransactionalPost(transactionalEmail: TransactionalEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSendResultApi5Envelope>>;
+    public emailsTransactionalPost(transactionalEmail: TransactionalEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSendResultApi5Envelope>>;
+    public emailsTransactionalPost(transactionalEmail: TransactionalEmail, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (transactionalEmail === null || transactionalEmail === undefined) {
+            throw new Error('Required parameter transactionalEmail was null or undefined when calling emailsTransactionalPost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
         if (idempotencyKey !== undefined && idempotencyKey !== null) {
             localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
         }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -518,10 +445,212 @@ export class EmailsService extends BaseService {
 
         let localVarPath = `/emails/transactional`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailSend>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailSendResultApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: emailTransactionalMessageData,
+                body: transactionalEmail,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Send Transactional Email With Attachments
+     * Sends one email to a few recipients who all see one another, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails/transactional, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a \&#39;message\&#39; part holding the JSON metadata, then one \&#39;attachments\&#39; part per file, carrying the file\&#39;s raw bytes rather than base64. Required Access Level: SendHttp
+     * @endpoint post /emails/transactional/with-attachments
+     * @param message 
+     * @param attachments The files to attach, one part per file, each with a file name.
+     * @param idempotencyKey Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public emailsTransactionalWithAttachmentsPost(message: TransactionalEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSendResultApi5Envelope>;
+    public emailsTransactionalWithAttachmentsPost(message: TransactionalEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSendResultApi5Envelope>>;
+    public emailsTransactionalWithAttachmentsPost(message: TransactionalEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSendResultApi5Envelope>>;
+    public emailsTransactionalWithAttachmentsPost(message: TransactionalEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (message === null || message === undefined) {
+            throw new Error('Required parameter message was null or undefined when calling emailsTransactionalWithAttachmentsPost.');
+        }
+        if (attachments === null || attachments === undefined) {
+            throw new Error('Required parameter attachments was null or undefined when calling emailsTransactionalWithAttachmentsPost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (idempotencyKey !== undefined && idempotencyKey !== null) {
+            localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
+        }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'multipart/form-data'
+        ];
+
+        const canConsumeForm = this.canConsumeForm(consumes);
+
+        let localVarFormParams: { append(param: string, value: any): any; };
+        let localVarUseForm = false;
+        let localVarConvertFormParamsToString = false;
+        // use FormData to transmit files using content-type "multipart/form-data"
+        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
+        localVarUseForm = canConsumeForm;
+        if (localVarUseForm) {
+            localVarFormParams = new FormData();
+        } else {
+            localVarFormParams = new HttpParams({encoder: this.encoder});
+        }
+
+        if (message !== undefined) {
+            localVarFormParams = localVarFormParams.append('message', localVarUseForm ? new Blob([JSON.stringify(message)], {type: 'application/json'}) : <any>message) as any || localVarFormParams;
+        }
+        if (attachments) {
+            attachments.forEach((element) => {
+                localVarFormParams = localVarFormParams.append('attachments', <any>element) as any || localVarFormParams;
+            })
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/emails/transactional/with-attachments`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<EmailSendResultApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Send Bulk Email With Attachments
+     * Sends the email separately to each recipient, each copy merged with that recipient\&#39;s fields, with files attached. The response says the send was accepted; follow its poll to learn whether it was delivered. Without files to send, use /emails, which takes the same message as JSON. Send the request as multipart/form-data, not JSON: first a \&#39;message\&#39; part holding the JSON metadata, then one \&#39;attachments\&#39; part per file, carrying the file\&#39;s raw bytes rather than base64. Required Access Level: SendHttp
+     * @endpoint post /emails/with-attachments
+     * @param message 
+     * @param attachments The files to attach, one part per file, each with a file name.
+     * @param idempotencyKey Makes a retry of this request safe. A repeated request with the same key and the same body gets the stored response of the first one and is not executed again. Generate a new key, e.g. a UUID v4, for each request and reuse it only to retry that request. Keys are scoped to the account and kept for 24 hours after the first request.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public emailsWithAttachmentsPost(message: BulkEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailSendResultApi5Envelope>;
+    public emailsWithAttachmentsPost(message: BulkEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailSendResultApi5Envelope>>;
+    public emailsWithAttachmentsPost(message: BulkEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailSendResultApi5Envelope>>;
+    public emailsWithAttachmentsPost(message: BulkEmail, attachments: Array<Blob>, idempotencyKey?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (message === null || message === undefined) {
+            throw new Error('Required parameter message was null or undefined when calling emailsWithAttachmentsPost.');
+        }
+        if (attachments === null || attachments === undefined) {
+            throw new Error('Required parameter attachments was null or undefined when calling emailsWithAttachmentsPost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (idempotencyKey !== undefined && idempotencyKey !== null) {
+            localVarHeaders = localVarHeaders.set('Idempotency-Key', String(idempotencyKey));
+        }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'multipart/form-data'
+        ];
+
+        const canConsumeForm = this.canConsumeForm(consumes);
+
+        let localVarFormParams: { append(param: string, value: any): any; };
+        let localVarUseForm = false;
+        let localVarConvertFormParamsToString = false;
+        // use FormData to transmit files using content-type "multipart/form-data"
+        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
+        localVarUseForm = canConsumeForm;
+        if (localVarUseForm) {
+            localVarFormParams = new FormData();
+        } else {
+            localVarFormParams = new HttpParams({encoder: this.encoder});
+        }
+
+        if (message !== undefined) {
+            localVarFormParams = localVarFormParams.append('message', localVarUseForm ? new Blob([JSON.stringify(message)], {type: 'application/json'}) : <any>message) as any || localVarFormParams;
+        }
+        if (attachments) {
+            attachments.forEach((element) => {
+                localVarFormParams = localVarFormParams.append('attachments', <any>element) as any || localVarFormParams;
+            })
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/emails/with-attachments`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<EmailSendResultApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

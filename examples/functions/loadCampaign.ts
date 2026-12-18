@@ -18,11 +18,11 @@ export async function loadCampaign(): Promise<void> {
   const name = 'hello campaign';
 
   try {
-    const campaign = await firstValueFrom(campaigns.campaignsByNameGet(name));
-    console.log(campaign);
+    const campaign = await firstValueFrom(campaigns.campaignsByCampaignnameGet(name));
+    console.log(campaign.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

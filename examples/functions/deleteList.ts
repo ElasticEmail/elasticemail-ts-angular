@@ -18,11 +18,11 @@ export async function deleteList(): Promise<void> {
   const name = 'Best contacts';
 
   try {
-    await firstValueFrom(lists.listsByNameDelete(name));
+    await firstValueFrom(lists.listsByListnameDelete(name));
     console.log('List deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

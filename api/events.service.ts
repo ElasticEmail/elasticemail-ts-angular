@@ -17,19 +17,23 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { CompressionFormat } from '../model/compressionFormat';
+import { Api5Problem } from '../model/api5Problem';
+// @ts-ignore
+import { EventDetailsListApi5Envelope } from '../model/eventDetailsListApi5Envelope';
+// @ts-ignore
+import { EventExportApi5Envelope } from '../model/eventExportApi5Envelope';
+// @ts-ignore
+import { EventExportCompressionFormat } from '../model/eventExportCompressionFormat';
+// @ts-ignore
+import { EventExportFileFormat } from '../model/eventExportFileFormat';
+// @ts-ignore
+import { EventExportStatusApi5Envelope } from '../model/eventExportStatusApi5Envelope';
+// @ts-ignore
+import { EventOrderBy } from '../model/eventOrderBy';
 // @ts-ignore
 import { EventType } from '../model/eventType';
 // @ts-ignore
-import { EventsOrderBy } from '../model/eventsOrderBy';
-// @ts-ignore
-import { ExportFileFormats } from '../model/exportFileFormats';
-// @ts-ignore
-import { ExportLink } from '../model/exportLink';
-// @ts-ignore
-import { ExportStatus } from '../model/exportStatus';
-// @ts-ignore
-import { RecipientEvent } from '../model/recipientEvent';
+import { MessageEventHistoryApi5Envelope } from '../model/messageEventHistoryApi5Envelope';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -48,25 +52,26 @@ export class EventsService extends BaseService {
     }
 
     /**
-     * Load Email Events
-     * Returns a log of delivery events for the specific transaction ID. Required Access Level: ViewReports
-     * @endpoint get /events/{transactionid}
-     * @param transactionid ID number of transaction
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param orderBy 
-     * @param limit Maximum number of returned items.
-     * @param offset How many items should be returned ahead.
+     * List Transaction Events
+     * Returns a page of delivery and engagement events for one transaction. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
+     * @endpoint get /events/{transactionId}
+     * @param transactionId Transaction identifier returned when the email was sent.
+     * @param from Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+     * @param to Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+     * @param orderBy Ordering for event timestamps.
+     * @param limit How many events to return.
+     * @param offset How many matching events to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsByTransactionidGet(transactionid: string, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<RecipientEvent>>;
-    public eventsByTransactionidGet(transactionid: string, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<RecipientEvent>>>;
-    public eventsByTransactionidGet(transactionid: string, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<RecipientEvent>>>;
-    public eventsByTransactionidGet(transactionid: string, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (transactionid === null || transactionid === undefined) {
-            throw new Error('Required parameter transactionid was null or undefined when calling eventsByTransactionidGet.');
+    public eventsByTransactionidGet(transactionId: string, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventDetailsListApi5Envelope>;
+    public eventsByTransactionidGet(transactionId: string, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventDetailsListApi5Envelope>>;
+    public eventsByTransactionidGet(transactionId: string, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventDetailsListApi5Envelope>>;
+    public eventsByTransactionidGet(transactionId: string, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (transactionId === null || transactionId === undefined) {
+            throw new Error('Required parameter transactionId was null or undefined when calling eventsByTransactionidGet.');
         }
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -117,12 +122,16 @@ export class EventsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -144,9 +153,9 @@ export class EventsService extends BaseService {
             }
         }
 
-        let localVarPath = `/events/${this.configuration.encodeParam({name: "transactionid", value: transactionid, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/events/${this.configuration.encodeParam({name: "transactionId", value: transactionId, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<RecipientEvent>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventDetailsListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -162,23 +171,24 @@ export class EventsService extends BaseService {
 
     /**
      * Export Channel Events
-     * Export delivery events log information to the specified file format. Required Access Level: Export
+     * Starts an asynchronous export of delivery and engagement events for one channel. Poll the returned status operation until the export is Ready. Required Access Level: Export
      * @endpoint post /events/channels/{name}/export
-     * @param name Name of selected channel.
-     * @param eventTypes Types of Events to return
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param fileFormat Format of the exported file
-     * @param compressionFormat FileResponse compression format. None or Zip.
-     * @param fileName Name of your file including extension.
+     * @param name Name of the channel whose events are exported.
+     * @param eventTypes Event types to include. Omit to include every public event type.
+     * @param from Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+     * @param to Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+     * @param fileFormat Format of the generated export file.
+     * @param compressionFormat Compression applied to the generated export file.
+     * @param fileName Optional name for the generated export file.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportLink>;
-    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportLink>>;
-    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportLink>>;
-    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventExportApi5Envelope>;
+    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventExportApi5Envelope>>;
+    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventExportApi5Envelope>>;
+    public eventsChannelsByNameExportPost(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (name === null || name === undefined) {
             throw new Error('Required parameter name was null or undefined when calling eventsChannelsByNameExportPost.');
         }
@@ -240,12 +250,16 @@ export class EventsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -267,9 +281,9 @@ export class EventsService extends BaseService {
             }
         }
 
-        let localVarPath = `/events/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/export`;
+        let localVarPath = `/events/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/export`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportLink>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventExportApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -284,24 +298,25 @@ export class EventsService extends BaseService {
     }
 
     /**
-     * Load Channel Events
-     * Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+     * List Channel Events
+     * Returns a page of delivery and engagement events for one channel. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
      * @endpoint get /events/channels/{name}
-     * @param name Name of selected channel.
-     * @param eventTypes Types of Events to return
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param orderBy 
-     * @param limit How many items to load. Maximum for this request is 1000 items
-     * @param offset How many items should be returned ahead.
+     * @param name Name of the channel whose events are returned.
+     * @param eventTypes Event types to include. Omit to include every public event type.
+     * @param from Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+     * @param to Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+     * @param orderBy Ordering for event timestamps.
+     * @param limit How many events to return.
+     * @param offset How many matching events to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<RecipientEvent>>;
-    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<RecipientEvent>>>;
-    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<RecipientEvent>>>;
-    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventDetailsListApi5Envelope>;
+    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventDetailsListApi5Envelope>>;
+    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventDetailsListApi5Envelope>>;
+    public eventsChannelsByNameGet(name: string, eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (name === null || name === undefined) {
             throw new Error('Required parameter name was null or undefined when calling eventsChannelsByNameGet.');
         }
@@ -363,12 +378,16 @@ export class EventsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -390,9 +409,9 @@ export class EventsService extends BaseService {
             }
         }
 
-        let localVarPath = `/events/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/events/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<RecipientEvent>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventDetailsListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -407,29 +426,34 @@ export class EventsService extends BaseService {
     }
 
     /**
-     * Check Channel Export Status
-     * Check the current status of the channel export. Required Access Level: Export
+     * Get Channel Event Export Status
+     * Returns the current status of a channel event export. Required Access Level: Export
      * @endpoint get /events/channels/export/{id}/status
-     * @param id ID of the exported file
+     * @param id Export identifier returned when the export was started.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsChannelsExportByIdStatusGet(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportStatus>;
-    public eventsChannelsExportByIdStatusGet(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportStatus>>;
-    public eventsChannelsExportByIdStatusGet(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportStatus>>;
-    public eventsChannelsExportByIdStatusGet(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsChannelsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventExportStatusApi5Envelope>;
+    public eventsChannelsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventExportStatusApi5Envelope>>;
+    public eventsChannelsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventExportStatusApi5Envelope>>;
+    public eventsChannelsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling eventsChannelsExportByIdStatusGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -451,9 +475,9 @@ export class EventsService extends BaseService {
             }
         }
 
-        let localVarPath = `/events/channels/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "guid"})}/status`;
+        let localVarPath = `/events/channels/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/status`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportStatus>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventExportStatusApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -467,29 +491,34 @@ export class EventsService extends BaseService {
     }
 
     /**
-     * Check Export Status
-     * Check the current status of the export. Required Access Level: Export
+     * Get Event Export Status
+     * Returns the current status of an account event export. Required Access Level: Export
      * @endpoint get /events/export/{id}/status
-     * @param id ID of the exported file
+     * @param id Export identifier returned when the export was started.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsExportByIdStatusGet(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportStatus>;
-    public eventsExportByIdStatusGet(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportStatus>>;
-    public eventsExportByIdStatusGet(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportStatus>>;
-    public eventsExportByIdStatusGet(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventExportStatusApi5Envelope>;
+    public eventsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventExportStatusApi5Envelope>>;
+    public eventsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventExportStatusApi5Envelope>>;
+    public eventsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling eventsExportByIdStatusGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -511,9 +540,9 @@ export class EventsService extends BaseService {
             }
         }
 
-        let localVarPath = `/events/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "guid"})}/status`;
+        let localVarPath = `/events/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/status`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportStatus>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventExportStatusApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -528,22 +557,23 @@ export class EventsService extends BaseService {
 
     /**
      * Export Events
-     * Export delivery events log information to the specified file format. Required Access Level: Export
+     * Starts an asynchronous export of account delivery and engagement events. Poll the returned status operation until the export is Ready. Required Access Level: Export
      * @endpoint post /events/export
-     * @param eventTypes Types of Events to return
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param fileFormat Format of the exported file
-     * @param compressionFormat FileResponse compression format. None or Zip.
-     * @param fileName Name of your file including extension.
+     * @param eventTypes Event types to include. Omit to include every public event type.
+     * @param from Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+     * @param to Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+     * @param fileFormat Format of the generated export file.
+     * @param compressionFormat Compression applied to the generated export file.
+     * @param fileName Optional name for the generated export file.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportLink>;
-    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportLink>>;
-    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportLink>>;
-    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: ExportFileFormats, compressionFormat?: CompressionFormat, fileName?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventExportApi5Envelope>;
+    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventExportApi5Envelope>>;
+    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventExportApi5Envelope>>;
+    public eventsExportPost(eventTypes?: Array<EventType>, from?: string, to?: string, fileFormat?: EventExportFileFormat, compressionFormat?: EventExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -602,12 +632,16 @@ export class EventsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -631,7 +665,7 @@ export class EventsService extends BaseService {
 
         let localVarPath = `/events/export`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportLink>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventExportApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -646,23 +680,24 @@ export class EventsService extends BaseService {
     }
 
     /**
-     * Load Events
-     * Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+     * List Events
+     * Returns a page of delivery and engagement events for the account. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
      * @endpoint get /events
-     * @param eventTypes Types of Events to return
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param orderBy 
-     * @param limit How many items to load. Maximum for this request is 1000 items
-     * @param offset How many items should be returned ahead.
+     * @param eventTypes Event types to include. Omit to include every public event type.
+     * @param from Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range.
+     * @param to Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range.
+     * @param orderBy Ordering for event timestamps.
+     * @param limit How many events to return.
+     * @param offset How many matching events to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<RecipientEvent>>;
-    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<RecipientEvent>>>;
-    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<RecipientEvent>>>;
-    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventsOrderBy, limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EventDetailsListApi5Envelope>;
+    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EventDetailsListApi5Envelope>>;
+    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EventDetailsListApi5Envelope>>;
+    public eventsGet(eventTypes?: Array<EventType>, from?: string, to?: string, orderBy?: EventOrderBy, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -721,12 +756,16 @@ export class EventsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -750,10 +789,75 @@ export class EventsService extends BaseService {
 
         let localVarPath = `/events`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<RecipientEvent>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EventDetailsListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Load Message Event History
+     * Returns the complete retained event history for one message ID. When the retained partition exists but no event has arrived yet, the response is Pending and its poll tells the caller how to wait. A false EventHorizon.HistoryComplete means delivery is still pending or the message\&#39;s log partition has expired; inspect EventHorizon.Detail to distinguish them. Required Access Level: ViewReports
+     * @endpoint get /events/messages/{msgid}
+     * @param msgid Message identifier returned when the email was sent.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public eventsMessagesByMsgidGet(msgid: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<MessageEventHistoryApi5Envelope>;
+    public eventsMessagesByMsgidGet(msgid: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<MessageEventHistoryApi5Envelope>>;
+    public eventsMessagesByMsgidGet(msgid: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<MessageEventHistoryApi5Envelope>>;
+    public eventsMessagesByMsgidGet(msgid: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (msgid === null || msgid === undefined) {
+            throw new Error('Required parameter msgid was null or undefined when calling eventsMessagesByMsgidGet.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/events/messages/${this.configuration.encodeParam({name: "msgid", value: msgid, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<MessageEventHistoryApi5Envelope>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

@@ -17,9 +17,13 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { ChannelLogStatusSummary } from '../model/channelLogStatusSummary';
+import { Api5Problem } from '../model/api5Problem';
 // @ts-ignore
-import { LogStatusSummary } from '../model/logStatusSummary';
+import { ChannelStatisticsSummaryApi5Envelope } from '../model/channelStatisticsSummaryApi5Envelope';
+// @ts-ignore
+import { ChannelStatisticsSummaryListApi5Envelope } from '../model/channelStatisticsSummaryListApi5Envelope';
+// @ts-ignore
+import { StatisticsSummaryApi5Envelope } from '../model/statisticsSummaryApi5Envelope';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -38,29 +42,34 @@ export class StatisticsService extends BaseService {
     }
 
     /**
-     * Load Campaign Stats
-     * Retrieve stats of an existing campaign. Required Access Level: ViewChannels
+     * Load Campaign Statistics
+     * Returns delivery and engagement totals for one campaign. Required Access Level: ViewChannels
      * @endpoint get /statistics/campaigns/{name}
-     * @param name The name of the campaign to get.
+     * @param name Name of the campaign to retrieve.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public statisticsCampaignsByNameGet(name: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelLogStatusSummary>;
-    public statisticsCampaignsByNameGet(name: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelLogStatusSummary>>;
-    public statisticsCampaignsByNameGet(name: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelLogStatusSummary>>;
-    public statisticsCampaignsByNameGet(name: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public statisticsCampaignsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelStatisticsSummaryApi5Envelope>;
+    public statisticsCampaignsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelStatisticsSummaryApi5Envelope>>;
+    public statisticsCampaignsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelStatisticsSummaryApi5Envelope>>;
+    public statisticsCampaignsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (name === null || name === undefined) {
             throw new Error('Required parameter name was null or undefined when calling statisticsCampaignsByNameGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -82,9 +91,9 @@ export class StatisticsService extends BaseService {
             }
         }
 
-        let localVarPath = `/statistics/campaigns/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/statistics/campaigns/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ChannelLogStatusSummary>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ChannelStatisticsSummaryApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -98,19 +107,20 @@ export class StatisticsService extends BaseService {
     }
 
     /**
-     * Load Campaigns Stats
-     * Returns a list of your Campaigns\&#39; stats. Required Access Level: ViewChannels
+     * List Campaign Statistics
+     * Returns statistics for the account\&#39;s campaigns. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels
      * @endpoint get /statistics/campaigns
-     * @param limit Maximum number of returned items.
-     * @param offset How many items should be returned ahead.
+     * @param limit How many campaign statistics to return.
+     * @param offset How many campaign statistics to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public statisticsCampaignsGet(limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ChannelLogStatusSummary>>;
-    public statisticsCampaignsGet(limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ChannelLogStatusSummary>>>;
-    public statisticsCampaignsGet(limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ChannelLogStatusSummary>>>;
-    public statisticsCampaignsGet(limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public statisticsCampaignsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelStatisticsSummaryListApi5Envelope>;
+    public statisticsCampaignsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelStatisticsSummaryListApi5Envelope>>;
+    public statisticsCampaignsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelStatisticsSummaryListApi5Envelope>>;
+    public statisticsCampaignsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -133,12 +143,16 @@ export class StatisticsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -162,7 +176,7 @@ export class StatisticsService extends BaseService {
 
         let localVarPath = `/statistics/campaigns`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<ChannelLogStatusSummary>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ChannelStatisticsSummaryListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -177,29 +191,34 @@ export class StatisticsService extends BaseService {
     }
 
     /**
-     * Load Channel Stats
-     * Retrieve an existing channel stats. Required Access Level: ViewChannels
+     * Load Channel Statistics
+     * Returns delivery and engagement totals for one named channel. Required Access Level: ViewChannels
      * @endpoint get /statistics/channels/{name}
-     * @param name The name of the channel to get.
+     * @param name Name of the channel to retrieve.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public statisticsChannelsByNameGet(name: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelLogStatusSummary>;
-    public statisticsChannelsByNameGet(name: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelLogStatusSummary>>;
-    public statisticsChannelsByNameGet(name: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelLogStatusSummary>>;
-    public statisticsChannelsByNameGet(name: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public statisticsChannelsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelStatisticsSummaryApi5Envelope>;
+    public statisticsChannelsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelStatisticsSummaryApi5Envelope>>;
+    public statisticsChannelsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelStatisticsSummaryApi5Envelope>>;
+    public statisticsChannelsByNameGet(name: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (name === null || name === undefined) {
             throw new Error('Required parameter name was null or undefined when calling statisticsChannelsByNameGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -221,9 +240,9 @@ export class StatisticsService extends BaseService {
             }
         }
 
-        let localVarPath = `/statistics/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/statistics/channels/${this.configuration.encodeParam({name: "name", value: name, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ChannelLogStatusSummary>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ChannelStatisticsSummaryApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -237,19 +256,20 @@ export class StatisticsService extends BaseService {
     }
 
     /**
-     * Load Channels Stats
-     * Returns a list of your Channels\&#39; stats. Required Access Level: ViewChannels
+     * List Channel Statistics
+     * Returns statistics for the account\&#39;s active non-campaign channels. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels
      * @endpoint get /statistics/channels
-     * @param limit Maximum number of returned items.
-     * @param offset How many items should be returned ahead.
+     * @param limit How many channel statistics to return.
+     * @param offset How many channel statistics to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public statisticsChannelsGet(limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ChannelLogStatusSummary>>;
-    public statisticsChannelsGet(limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ChannelLogStatusSummary>>>;
-    public statisticsChannelsGet(limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ChannelLogStatusSummary>>>;
-    public statisticsChannelsGet(limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public statisticsChannelsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ChannelStatisticsSummaryListApi5Envelope>;
+    public statisticsChannelsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChannelStatisticsSummaryListApi5Envelope>>;
+    public statisticsChannelsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChannelStatisticsSummaryListApi5Envelope>>;
+    public statisticsChannelsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -272,12 +292,16 @@ export class StatisticsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -301,7 +325,7 @@ export class StatisticsService extends BaseService {
 
         let localVarPath = `/statistics/channels`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<ChannelLogStatusSummary>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ChannelStatisticsSummaryListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -316,19 +340,20 @@ export class StatisticsService extends BaseService {
     }
 
     /**
-     * Load Statistics
-     * Returns basic statistics. Required Access Level: ViewReports
+     * Load Account Statistics
+     * Returns aggregate account statistics for whole UTC calendar days from from through to, inclusive. When to is omitted, the range ends on the current UTC day. Required Access Level: ViewReports
      * @endpoint get /statistics
-     * @param from Starting date for search in YYYY-MM-DDThh:mm:ss format.
-     * @param to Ending date for search in YYYY-MM-DDThh:mm:ss format.
+     * @param from UTC date and time. Its UTC calendar day is included as the first day in the range.
+     * @param to Optional UTC date and time. Its UTC calendar day is included as the last day in the range; it must be later than from.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public statisticsGet(from: string, to?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<LogStatusSummary>;
-    public statisticsGet(from: string, to?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<LogStatusSummary>>;
-    public statisticsGet(from: string, to?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<LogStatusSummary>>;
-    public statisticsGet(from: string, to?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public statisticsGet(from: string, to?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<StatisticsSummaryApi5Envelope>;
+    public statisticsGet(from: string, to?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<StatisticsSummaryApi5Envelope>>;
+    public statisticsGet(from: string, to?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<StatisticsSummaryApi5Envelope>>;
+    public statisticsGet(from: string, to?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (from === null || from === undefined) {
             throw new Error('Required parameter from was null or undefined when calling statisticsGet.');
         }
@@ -354,12 +379,16 @@ export class StatisticsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -383,7 +412,7 @@ export class StatisticsService extends BaseService {
 
         let localVarPath = `/statistics`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<LogStatusSummary>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<StatisticsSummaryApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),

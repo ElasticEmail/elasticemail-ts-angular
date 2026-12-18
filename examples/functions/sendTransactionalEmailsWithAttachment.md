@@ -26,9 +26,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { readFile } from 'node:fs/promises';
 import {
-  BodyContentType,
+  EmailBodyType,
   EmailsService,
-  EmailTransactionalMessageData,
+  TransactionalEmail,
 } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
@@ -51,10 +51,10 @@ Read `invoice.pdf` from the current directory with Node's `fs`. If the file is m
   }
 ```
 
-Describe the message: the recipients, the sender (`From` must be on a domain you have verified), the subject, both an HTML and a plain-text body, and the attachment. `BinaryContent` is the file encoded as Base64.
+Describe the message: the recipients, the sender (`From` must be on a domain you have verified), the subject, and both an HTML and a plain-text body. Wrap the file in a `File` with its name and type: the SDK sends the message and each attachment as parts of one multipart request.
 
 ```typescript
-  const message: EmailTransactionalMessageData = {
+  const message: TransactionalEmail = {
     Recipients: {
       To: ['johnsmith@domain.com'],
     },
@@ -63,14 +63,12 @@ Describe the message: the recipients, the sender (`From` must be on a domain you
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example transactional email with attachment',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
-      ],
-      Attachments: [
-        { BinaryContent: invoice.toString('base64'), Name: 'Invoice.pdf', ContentType: 'application/pdf' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
       ],
     },
   };
+  const attachments = [new File([invoice], 'Invoice.pdf', { type: 'application/pdf' })];
 ```
 
 Create an idempotency key with `crypto.randomUUID()`. Pass the same key only when you retry this same send with the same message; then the API returns the first result instead of sending again. Make a new key for every new send.
@@ -80,18 +78,18 @@ Create an idempotency key with `crypto.randomUUID()`. Pass the same key only whe
   const idempotencyKey = crypto.randomUUID();
 ```
 
-Call `emailsTransactionalPost` with the message and the key, and print the key next to the `TransactionID`.
+Call `emailsTransactionalWithAttachmentsPost` with the message, the attachments and the key, and print the key next to the `TransactionId` from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
-    const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
+    const result = await firstValueFrom(emails.emailsTransactionalWithAttachmentsPost(message, attachments, idempotencyKey));
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
+    console.log(`TransactionID: ${result.data.TransactionId}, MessageID: ${result.data.MessageId}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -105,7 +103,7 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 /*
  * Send transactional emails with an attachment
  * Sends one transactional email with an HTML and a plain-text body and attaches invoice.pdf
- * (read from the current directory, Base64-encoded). Skips the send if the file is missing.
+ * (read from the current directory, sent as a multipart file part). Skips the send if the file is missing.
  * An Idempotency-Key makes a retry of this send safe: it can't deliver the email twice.
  *
  * Required access level: SendHttp
@@ -118,9 +116,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { readFile } from 'node:fs/promises';
 import {
-  BodyContentType,
+  EmailBodyType,
   EmailsService,
-  EmailTransactionalMessageData,
+  TransactionalEmail,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function sendTransactionalEmailsWithAttachment(): Promise<void> {
@@ -134,7 +132,7 @@ export async function sendTransactionalEmailsWithAttachment(): Promise<void> {
     return;
   }
 
-  const message: EmailTransactionalMessageData = {
+  const message: TransactionalEmail = {
     Recipients: {
       To: ['johnsmith@domain.com'],
     },
@@ -143,25 +141,23 @@ export async function sendTransactionalEmailsWithAttachment(): Promise<void> {
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example transactional email with attachment',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
-      ],
-      Attachments: [
-        { BinaryContent: invoice.toString('base64'), Name: 'Invoice.pdf', ContentType: 'application/pdf' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
       ],
     },
   };
+  const attachments = [new File([invoice], 'Invoice.pdf', { type: 'application/pdf' })];
 
   // One key per send. Reuse it only to retry this same send with the same body.
   const idempotencyKey = crypto.randomUUID();
 
   try {
-    const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
+    const result = await firstValueFrom(emails.emailsTransactionalWithAttachmentsPost(message, attachments, idempotencyKey));
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
+    console.log(`TransactionID: ${result.data.TransactionId}, MessageID: ${result.data.MessageId}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

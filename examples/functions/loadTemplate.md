@@ -39,17 +39,17 @@ Name the template to load.
   const name = 'hello_template';
 ```
 
-Call `templatesByNameGet` and print the template.
+Call `templatesByTemplatenameGet` and print the template from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
-    const template = await firstValueFrom(templates.templatesByNameGet(name));
-    console.log(template);
+    const template = await firstValueFrom(templates.templatesByTemplatenameGet(name));
+    console.log(template.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -80,11 +80,11 @@ export async function loadTemplate(): Promise<void> {
   const name = 'hello_template';
 
   try {
-    const template = await firstValueFrom(templates.templatesByNameGet(name));
-    console.log(template);
+    const template = await firstValueFrom(templates.templatesByTemplatenameGet(name));
+    console.log(template.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

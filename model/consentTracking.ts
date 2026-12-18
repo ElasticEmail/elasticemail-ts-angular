@@ -9,6 +9,9 @@
  */
 
 
+/**
+ * What the contact agreed to about open and click tracking.
+ */
 export const ConsentTracking = {
     Unknown: 'Unknown',
     Allow: 'Allow',

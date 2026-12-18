@@ -7,40 +7,17 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { AccessLevel } from './accessLevel';
+import { ApiKeyDetails } from './apiKeyDetails';
 
 
 /**
- * Newly generated ApiKey with Token
+ * An API key just created, with its token. The token is in this response only and can never be read again.
  */
 export interface NewApiKey { 
     /**
-     * Unique token to be used in the system
+     * The key\'s secret, sent in the X-Auth-Token header to authenticate. Returned only in this response and never again: store it now. If it is lost, delete the key and create a new one.
      */
-    Token?: string;
-    /**
-     * Access level or permission to be assigned to this ApiKey.
-     */
-    AccessLevel?: Array<AccessLevel>;
-    /**
-     * Name of the ApiKey.
-     */
-    Name?: string;
-    /**
-     * Date this ApiKey was created.
-     */
-    DateCreated?: string;
-    /**
-     * Date this ApiKey was last used.
-     */
-    LastUse?: string | null;
-    /**
-     * Date this ApiKey expires.
-     */
-    Expires?: string | null;
-    /**
-     * Which IPs can use this ApiKey
-     */
-    RestrictAccessToIPRange?: Array<string>;
+    Token: string;
+    ApiKey: ApiKeyDetails;
 }
 

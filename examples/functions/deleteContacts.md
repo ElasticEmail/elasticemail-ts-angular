@@ -23,7 +23,7 @@ Import Angular's `inject`, `HttpErrorResponse` for API errors, RxJS `firstValueF
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactsService, EmailsPayload } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactSelectionByEmails, ContactsService } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
 The example is a function that runs in an Angular injection context. Inject `ContactsService`.
@@ -33,17 +33,17 @@ export async function deleteContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 ```
 
-List the email addresses to delete. You can pass a `Rule` (a filter query) instead of `Emails`, but not both.
+List the email addresses to delete. To delete the contacts that match a rule (a filter query), call `contactsDeleteByRulePost` instead.
 
 ```typescript
-  const payload: EmailsPayload = {
+  const payload: ContactSelectionByEmails = {
     Emails: ['johnsmith@domain.com'],
   };
 ```
 
 Call `contactsDeletePost`. It has no response body, so the example prints a confirmation.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
@@ -51,7 +51,7 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
     console.log('Contacts deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -65,7 +65,7 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 /*
  * Delete contacts
  * Deletes several contacts at once, given a list of email addresses.
- * You can pass a Rule (a filter query) instead of Emails, but not both.
+ * To delete the contacts that match a rule (a filter query), use contactsDeleteByRulePost instead.
  *
  * Required access level: ModifyContacts
  *
@@ -75,12 +75,12 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactsService, EmailsPayload } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactSelectionByEmails, ContactsService } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function deleteContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
-  const payload: EmailsPayload = {
+  const payload: ContactSelectionByEmails = {
     Emails: ['johnsmith@domain.com'],
   };
 
@@ -89,7 +89,7 @@ export async function deleteContacts(): Promise<void> {
     console.log('Contacts deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

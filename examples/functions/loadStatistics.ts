@@ -20,7 +20,7 @@ export async function loadStatistics(): Promise<void> {
   const to = '2026-11-30T00:00:00'; // optional
 
   try {
-    const stats = await firstValueFrom(statistics.statisticsGet(from, to));
+    const { data: stats } = await firstValueFrom(statistics.statisticsGet(from, to));
     console.log('Statistics from 2026-11-01 to 2026-11-30');
     console.log(`Recipients: ${stats.Recipients}`);
     console.log(`Delivered: ${stats.Delivered}`);
@@ -30,7 +30,7 @@ export async function loadStatistics(): Promise<void> {
     console.log(`Unsubscribed: ${stats.Unsubscribed}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

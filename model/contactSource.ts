@@ -9,6 +9,9 @@
  */
 
 
+/**
+ * Where a contact was added from.
+ */
 export const ContactSource = {
     DeliveryApi: 'DeliveryApi',
     ManualInput: 'ManualInput',

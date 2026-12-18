@@ -10,7 +10,7 @@
 
 
 /**
- * Type of event
+ * Public delivery and engagement event types.
  */
 export const EventType = {
     Submission: 'Submission',

@@ -9,49 +9,52 @@
  */
 
 
+/**
+ * The email a contact got, and what the contact did with it.
+ */
 export interface ContactActivity { 
     /**
-     * Total emails sent.
+     * How many emails were sent to the contact.
      */
-    TotalSent?: number;
+    TotalSent: number;
     /**
-     * Total emails opened.
+     * How many emails to the contact failed.
      */
-    TotalOpened?: number;
+    TotalFailed: number;
     /**
-     * Total emails clicked
+     * How many times the contact opened an email.
      */
-    TotalClicked?: number;
+    TotalOpened: number;
     /**
-     * Total emails failed.
+     * How many times the contact clicked a link in an email.
      */
-    TotalFailed?: number;
+    TotalClicked: number;
     /**
-     * Last date when an email was sent to this contact
+     * When an email was last sent to the contact.
      */
     LastSent?: string | null;
     /**
-     * Date this contact last opened an email
+     * When the contact last opened an email.
      */
     LastOpened?: string | null;
     /**
-     * Date this contact last clicked an email
+     * When the contact last clicked a link in an email.
      */
     LastClicked?: string | null;
     /**
-     * Last date when an email sent to this contact bounced
+     * When an email to the contact last failed.
      */
     LastFailed?: string | null;
     /**
-     * IP from which this contact opened or clicked their email last time
+     * The IP address of the contact\'s last open or click.
      */
     LastIP?: string;
     /**
-     * Last RFC Error code if any occurred
+     * The error code of the last failed email, when recorded.
      */
     ErrorCode?: number | null;
     /**
-     * Last RFC error message if any occurred
+     * A readable description of the last failure, when recorded.
      */
     FriendlyErrorMessage?: string;
 }

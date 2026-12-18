@@ -13,25 +13,25 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
-  EmailMessageData,
+  BulkEmail,
+  EmailBodyType,
   EmailsService,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function sendBulkEmails(): Promise<void> {
   const emails = inject(EmailsService);
 
-  const message: EmailMessageData = {
+  const message: BulkEmail = {
     Recipients: [
-      { Email: 'johnsmith@domain.com', Fields: { name: 'John' } },
+      { Email: 'johnsmith@domain.com', Fields: [{ Name: 'name', Value: 'John' }] },
     ],
     Content: {
       From: 'myemail@domain.com',
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Hi {name}!</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Hi {name}!', Charset: 'utf-8' },
       ],
     },
   };
@@ -42,10 +42,10 @@ export async function sendBulkEmails(): Promise<void> {
   try {
     const result = await firstValueFrom(emails.emailsPost(message, idempotencyKey));
     console.log(`Idempotency-Key: ${idempotencyKey}`);
-    console.log(`TransactionID: ${result.TransactionID}, MessageID: ${result.MessageID}`);
+    console.log(`TransactionID: ${result.data.TransactionId}, MessageID: ${result.data.MessageId}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

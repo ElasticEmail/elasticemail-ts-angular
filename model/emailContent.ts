@@ -7,59 +7,56 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { BodyPart } from './bodyPart';
-import { MessageAttachment } from './messageAttachment';
-import { Utm } from './utm';
+import { EmailHeader } from './emailHeader';
+import { EmailUtm } from './emailUtm';
+import { EmailMergeField } from './emailMergeField';
+import { EmailBodyPart } from './emailBodyPart';
 
 
 /**
- * Proper e-mail content
+ * What an email says and who it is from. Give a Body, a TemplateName, or both.
  */
 export interface EmailContent { 
     /**
-     * List of e-mail body parts, with user-provided MIME types (text/html, text/plain etc)
+     * The sender, with an optional name, e.g. John Doe <john@example.com>. Its domain must be verified on the account. May be left out when TemplateName names a template that has a sender.
      */
-    Body?: Array<BodyPart>;
+    From?: string;
     /**
-     * A key-value collection of custom merge fields, shared between recipients. Should be used in e-mail body like so: {firstname}, {lastname} etc.
-     */
-    Merge?: { [key: string]: string; };
-    /**
-     * Attachments provided by sending binary data
-     */
-    Attachments?: Array<MessageAttachment>;
-    /**
-     * A key-value collection of custom e-mail headers.
-     */
-    Headers?: { [key: string]: string; };
-    /**
-     * Postback header.
-     */
-    Postback?: string;
-    /**
-     * E-mail with an optional name to be used as the envelope from address (e.g.: John Doe <email@domain.com>)
-     */
-    EnvelopeFrom?: string;
-    /**
-     * Your e-mail with an optional name (e.g.: John Doe <email@domain.com>)
-     */
-    From: string;
-    /**
-     * To what addresses should the recipients reply to (e.g. John Doe <email@domain.com>)
+     * Where replies go, with an optional name, e.g. Support <support@example.com>.
      */
     ReplyTo?: string;
     /**
-     * Default subject of email.
+     * The subject line.
      */
     Subject?: string;
     /**
-     * Name of template.
+     * Name of a template on the account to send. Body parts given as well replace the template\'s own.
      */
     TemplateName?: string;
     /**
-     * Names of previously uploaded files that should be sent as downloadable attachments
+     * The body, at most one part of each type.
+     */
+    Body?: Array<EmailBodyPart>;
+    /**
+     * Merge fields shared by every recipient, used in the content as {name}.
+     */
+    Merge?: Array<EmailMergeField>;
+    /**
+     * Custom email headers.
+     */
+    Headers?: Array<EmailHeader>;
+    /**
+     * Value returned in the email\'s delivery notifications, to tie them to this send.
+     */
+    Postback?: string;
+    /**
+     * The envelope (return-path) sender, with an optional name, when it should differ from From.
+     */
+    EnvelopeFrom?: string;
+    /**
+     * Names of files already uploaded to the account, to attach. Files sent with the request itself go as parts of the operation that takes attachments, never here.
      */
     AttachFiles?: Array<string>;
-    Utm?: Utm;
+    Utm?: EmailUtm;
 }
 

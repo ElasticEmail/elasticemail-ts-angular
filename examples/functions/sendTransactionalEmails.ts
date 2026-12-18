@@ -12,16 +12,16 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
+  EmailBodyType,
   EmailsService,
-  EmailTransactionalMessageData,
+  TransactionalEmail,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function sendTransactionalEmails(): Promise<void> {
   // README:BEGIN quickstart
   const emails = inject(EmailsService);
 
-  const message: EmailTransactionalMessageData = {
+  const message: TransactionalEmail = {
     Recipients: {
       To: ['johnsmith@domain.com'],
     },
@@ -30,8 +30,8 @@ export async function sendTransactionalEmails(): Promise<void> {
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example transactional email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
       ],
     },
   };
@@ -41,11 +41,11 @@ export async function sendTransactionalEmails(): Promise<void> {
 
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
-    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
+    console.log(`Email sent. TransactionID: ${result.data.TransactionId}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
