@@ -17,21 +17,39 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { CompressionFormat } from '../model/compressionFormat';
+import { Api5Problem } from '../model/api5Problem';
 // @ts-ignore
-import { Contact } from '../model/contact';
+import { ContactAdditionsApi5Envelope } from '../model/contactAdditionsApi5Envelope';
 // @ts-ignore
-import { ContactPayload } from '../model/contactPayload';
+import { ContactChanges } from '../model/contactChanges';
 // @ts-ignore
-import { ContactUpdatePayload } from '../model/contactUpdatePayload';
+import { ContactDeletionsApi5Envelope } from '../model/contactDeletionsApi5Envelope';
 // @ts-ignore
-import { EmailsPayload } from '../model/emailsPayload';
+import { ContactDetailsApi5Envelope } from '../model/contactDetailsApi5Envelope';
 // @ts-ignore
-import { ExportFileFormats } from '../model/exportFileFormats';
+import { ContactDetailsListApi5Envelope } from '../model/contactDetailsListApi5Envelope';
 // @ts-ignore
-import { ExportLink } from '../model/exportLink';
+import { ContactExportApi5Envelope } from '../model/contactExportApi5Envelope';
 // @ts-ignore
-import { ExportStatus } from '../model/exportStatus';
+import { ContactExportCompressionFormat } from '../model/contactExportCompressionFormat';
+// @ts-ignore
+import { ContactExportFileFormat } from '../model/contactExportFileFormat';
+// @ts-ignore
+import { ContactExportStatusApi5Envelope } from '../model/contactExportStatusApi5Envelope';
+// @ts-ignore
+import { ContactHistoryEventListApi5Envelope } from '../model/contactHistoryEventListApi5Envelope';
+// @ts-ignore
+import { ContactImportApi5Envelope } from '../model/contactImportApi5Envelope';
+// @ts-ignore
+import { ContactImportFromUrl } from '../model/contactImportFromUrl';
+// @ts-ignore
+import { ContactSelectionByEmails } from '../model/contactSelectionByEmails';
+// @ts-ignore
+import { ContactSelectionByRule } from '../model/contactSelectionByRule';
+// @ts-ignore
+import { ContactsDeletedApi5Envelope } from '../model/contactsDeletedApi5Envelope';
+// @ts-ignore
+import { ContactsToAdd } from '../model/contactsToAdd';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -51,27 +69,33 @@ export class ContactsService extends BaseService {
 
     /**
      * Delete Contact
-     * Deletes the provided contact. Required Access Level: ModifyContacts
+     * Deletes a contact and returns it as it was. The contact leaves its automations, and email still waiting to be sent to it is cancelled. Required Access Level: ModifyContacts
      * @endpoint delete /contacts/{email}
-     * @param email Proper email address.
+     * @param email The contact\&#39;s email address.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsByEmailDelete(email: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public contactsByEmailDelete(email: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public contactsByEmailDelete(email: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public contactsByEmailDelete(email: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactDetailsApi5Envelope>;
+    public contactsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactDetailsApi5Envelope>>;
+    public contactsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactDetailsApi5Envelope>>;
+    public contactsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
             throw new Error('Required parameter email was null or undefined when calling contactsByEmailDelete.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -93,9 +117,9 @@ export class ContactsService extends BaseService {
             }
         }
 
-        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactDetailsApi5Envelope>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -109,29 +133,34 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Load Contact
-     * Load detailed contact information for specified email. Required Access Level: ViewContacts
+     * Get Contact
+     * Returns one contact, with the reasons its status stops marketing or transactional email, if it does. Required Access Level: ViewContacts
      * @endpoint get /contacts/{email}
-     * @param email Proper email address.
+     * @param email The contact\&#39;s email address.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsByEmailGet(email: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Contact>;
-    public contactsByEmailGet(email: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Contact>>;
-    public contactsByEmailGet(email: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Contact>>;
-    public contactsByEmailGet(email: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactDetailsApi5Envelope>;
+    public contactsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactDetailsApi5Envelope>>;
+    public contactsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactDetailsApi5Envelope>>;
+    public contactsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
             throw new Error('Required parameter email was null or undefined when calling contactsByEmailGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -153,11 +182,99 @@ export class ContactsService extends BaseService {
             }
         }
 
-        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Contact>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactDetailsApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Load Contact History
+     * Returns a contact\&#39;s history, newest first: opens, clicks, bounces, unsubscribes, status changes and the like. The account keeps it only while its contact history option is on. Required Access Level: ViewContacts
+     * @endpoint get /contacts/{email}/history
+     * @param email The contact\&#39;s email address.
+     * @param limit How many events to return.
+     * @param offset How many events to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsByEmailHistoryGet(email: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactHistoryEventListApi5Envelope>;
+    public contactsByEmailHistoryGet(email: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactHistoryEventListApi5Envelope>>;
+    public contactsByEmailHistoryGet(email: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactHistoryEventListApi5Envelope>>;
+    public contactsByEmailHistoryGet(email: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (email === null || email === undefined) {
+            throw new Error('Required parameter email was null or undefined when calling contactsByEmailHistoryGet.');
+        }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'limit',
+            <any>limit,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'offset',
+            <any>offset,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/history`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactHistoryEventListApi5Envelope>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -170,32 +287,37 @@ export class ContactsService extends BaseService {
 
     /**
      * Update Contact
-     * Update selected contact. Omitted contact\&#39;s fields will not be changed. Required Access Level: ModifyContacts
-     * @endpoint put /contacts/{email}
-     * @param email Proper email address.
-     * @param contactUpdatePayload 
+     * Changes a contact\&#39;s first name, last name or custom field values. Only the fields given change: a field left out keeps its value, and an empty value clears it. Custom fields the account does not have are ignored, and a note names them. The status and consent do not change here. Required Access Level: ModifyContacts
+     * @endpoint patch /contacts/{email}
+     * @param email The contact\&#39;s email address.
+     * @param contactChanges The fields to change.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsByEmailPut(email: string, contactUpdatePayload: ContactUpdatePayload, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Contact>;
-    public contactsByEmailPut(email: string, contactUpdatePayload: ContactUpdatePayload, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Contact>>;
-    public contactsByEmailPut(email: string, contactUpdatePayload: ContactUpdatePayload, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Contact>>;
-    public contactsByEmailPut(email: string, contactUpdatePayload: ContactUpdatePayload, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsByEmailPatch(email: string, contactChanges: ContactChanges, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactDetailsApi5Envelope>;
+    public contactsByEmailPatch(email: string, contactChanges: ContactChanges, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactDetailsApi5Envelope>>;
+    public contactsByEmailPatch(email: string, contactChanges: ContactChanges, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactDetailsApi5Envelope>>;
+    public contactsByEmailPatch(email: string, contactChanges: ContactChanges, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
-            throw new Error('Required parameter email was null or undefined when calling contactsByEmailPut.');
+            throw new Error('Required parameter email was null or undefined when calling contactsByEmailPatch.');
         }
-        if (contactUpdatePayload === null || contactUpdatePayload === undefined) {
-            throw new Error('Required parameter contactUpdatePayload was null or undefined when calling contactsByEmailPut.');
+        if (contactChanges === null || contactChanges === undefined) {
+            throw new Error('Required parameter contactChanges was null or undefined when calling contactsByEmailPatch.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -226,12 +348,12 @@ export class ContactsService extends BaseService {
             }
         }
 
-        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/contacts/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Contact>('put', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactDetailsApi5Envelope>('patch', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: contactUpdatePayload,
+                body: contactChanges,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -243,28 +365,109 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Delete Contacts Bulk
-     * Deletes provided contacts in bulk. Required Access Level: ModifyContacts
-     * @endpoint post /contacts/delete
-     * @param emailsPayload Provide either rule or a list of emails, not both.
+     * Delete Contacts by Rule
+     * Deletes the contacts that match a rule, and returns how many it deleted. The rule needs at least one complete condition; no operation deletes every contact. Deleted contacts leave their automations, but email already waiting to be sent to them is still sent; delete contacts by address to cancel it. Required Access Level: ModifyContacts
+     * @endpoint post /contacts/delete/by-rule
+     * @param contactSelectionByRule The rule that selects the contacts to delete.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsDeletePost(emailsPayload: EmailsPayload, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public contactsDeletePost(emailsPayload: EmailsPayload, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public contactsDeletePost(emailsPayload: EmailsPayload, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public contactsDeletePost(emailsPayload: EmailsPayload, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (emailsPayload === null || emailsPayload === undefined) {
-            throw new Error('Required parameter emailsPayload was null or undefined when calling contactsDeletePost.');
+    public contactsDeleteByRulePost(contactSelectionByRule: ContactSelectionByRule, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactsDeletedApi5Envelope>;
+    public contactsDeleteByRulePost(contactSelectionByRule: ContactSelectionByRule, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactsDeletedApi5Envelope>>;
+    public contactsDeleteByRulePost(contactSelectionByRule: ContactSelectionByRule, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactsDeletedApi5Envelope>>;
+    public contactsDeleteByRulePost(contactSelectionByRule: ContactSelectionByRule, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactSelectionByRule === null || contactSelectionByRule === undefined) {
+            throw new Error('Required parameter contactSelectionByRule was null or undefined when calling contactsDeleteByRulePost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/delete/by-rule`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactsDeletedApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: contactSelectionByRule,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Delete Contacts
+     * Deletes contacts by address, up to 1,000. The response says, for each address, whether its contact was deleted or does not exist. Deleted contacts leave their automations. Email still waiting to be sent to every address given is cancelled, whether or not the account has a contact with it. No operation deletes every contact. Required Access Level: ModifyContacts
+     * @endpoint post /contacts/delete
+     * @param contactSelectionByEmails Addresses of the contacts to delete.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsDeletePost(contactSelectionByEmails: ContactSelectionByEmails, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactDeletionsApi5Envelope>;
+    public contactsDeletePost(contactSelectionByEmails: ContactSelectionByEmails, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactDeletionsApi5Envelope>>;
+    public contactsDeletePost(contactSelectionByEmails: ContactSelectionByEmails, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactDeletionsApi5Envelope>>;
+    public contactsDeletePost(contactSelectionByEmails: ContactSelectionByEmails, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactSelectionByEmails === null || contactSelectionByEmails === undefined) {
+            throw new Error('Required parameter contactSelectionByEmails was null or undefined when calling contactsDeletePost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -297,10 +500,10 @@ export class ContactsService extends BaseService {
 
         let localVarPath = `/contacts/delete`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactDeletionsApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: emailsPayload,
+                body: contactSelectionByEmails,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -312,82 +515,21 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Check Export Status
-     * Check the current status of the export. Required Access Level: Export
-     * @endpoint get /contacts/export/{id}/status
-     * @param id ID of the exported file
+     * Export All Contacts
+     * Starts an export of every contact on the account to a file. Poll the export\&#39;s status until it is Ready, then download the file. Required Access Level: Export
+     * @endpoint post /contacts/export/all
+     * @param fileFormat The file\&#39;s format.
+     * @param compressionFormat The file\&#39;s compression.
+     * @param fileName The file\&#39;s name; the format\&#39;s extension is added when missing. contacts.csv, for example, when left out.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsExportByIdStatusGet(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportStatus>;
-    public contactsExportByIdStatusGet(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportStatus>>;
-    public contactsExportByIdStatusGet(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportStatus>>;
-    public contactsExportByIdStatusGet(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling contactsExportByIdStatusGet.');
-        }
-
-        let localVarHeaders = this.defaultHeaders;
-
-        // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
-
-        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
-        ]);
-        if (localVarHttpHeaderAcceptSelected !== undefined) {
-            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
-        }
-
-        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
-
-        const localVarTransferCache: boolean = options?.transferCache ?? true;
-
-
-        let responseType_: 'text' | 'json' | 'blob' = 'json';
-        if (localVarHttpHeaderAcceptSelected) {
-            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
-                responseType_ = 'text';
-            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
-                responseType_ = 'json';
-            } else {
-                responseType_ = 'blob';
-            }
-        }
-
-        let localVarPath = `/contacts/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "guid"})}/status`;
-        const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportStatus>('get', `${basePath}${localVarPath}`,
-            {
-                context: localVarHttpContext,
-                responseType: <any>responseType_,
-                ...(withCredentials ? { withCredentials } : {}),
-                headers: localVarHeaders,
-                observe: observe,
-                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
-                reportProgress: reportProgress
-            }
-        );
-    }
-
-    /**
-     * Export Contacts
-     * Request an Export of specified Contacts. Required Access Level: Export
-     * @endpoint post /contacts/export
-     * @param fileFormat Format of the exported file
-     * @param rule Query used for filtering.
-     * @param emails Comma delimited list of contact emails
-     * @param compressionFormat FileResponse compression format. None or Zip.
-     * @param fileName Name of your file including extension.
-     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
-     * @param reportProgress flag to report request and response progress.
-     * @param options additional options
-     */
-    public contactsExportPost(fileFormat?: ExportFileFormats, rule?: string, emails?: Array<string>, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ExportLink>;
-    public contactsExportPost(fileFormat?: ExportFileFormats, rule?: string, emails?: Array<string>, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ExportLink>>;
-    public contactsExportPost(fileFormat?: ExportFileFormats, rule?: string, emails?: Array<string>, compressionFormat?: CompressionFormat, fileName?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ExportLink>>;
-    public contactsExportPost(fileFormat?: ExportFileFormats, rule?: string, emails?: Array<string>, compressionFormat?: CompressionFormat, fileName?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsExportAllPost(fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactExportApi5Envelope>;
+    public contactsExportAllPost(fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactExportApi5Envelope>>;
+    public contactsExportAllPost(fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactExportApi5Envelope>>;
+    public contactsExportAllPost(fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -395,24 +537,6 @@ export class ContactsService extends BaseService {
             localVarQueryParameters,
             'fileFormat',
             <any>fileFormat,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'rule',
-            <any>rule,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'emails',
-            <any>emails,
             QueryParamStyle.Form,
             true,
         );
@@ -437,12 +561,16 @@ export class ContactsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -464,9 +592,9 @@ export class ContactsService extends BaseService {
             }
         }
 
-        let localVarPath = `/contacts/export`;
+        let localVarPath = `/contacts/export/all`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<ExportLink>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactExportApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -481,19 +609,301 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Load Contacts
-     * Returns a list of contacts. Required Access Level: ViewContacts
-     * @endpoint get /contacts
-     * @param limit Maximum number of returned items.
-     * @param offset How many items should be returned ahead.
+     * Get Contact Export Status
+     * Returns where a contact export is. Its file can be downloaded once it is Ready. Required Access Level: Export
+     * @endpoint get /contacts/export/{id}/status
+     * @param id The export\&#39;s id, as the export operation returned it.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsGet(limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Contact>>;
-    public contactsGet(limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Contact>>>;
-    public contactsGet(limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Contact>>>;
-    public contactsGet(limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactExportStatusApi5Envelope>;
+    public contactsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactExportStatusApi5Envelope>>;
+    public contactsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactExportStatusApi5Envelope>>;
+    public contactsExportByIdStatusGet(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling contactsExportByIdStatusGet.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/export/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/status`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactExportStatusApi5Envelope>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Export Contacts by Rule
+     * Starts an export of the contacts that match a rule to a file. The rule needs at least one complete condition; to export every contact, use the operation for all contacts. Poll the export\&#39;s status until it is Ready, then download the file. Required Access Level: Export
+     * @endpoint post /contacts/export/by-rule
+     * @param contactSelectionByRule The rule that selects the contacts to export.
+     * @param fileFormat The file\&#39;s format.
+     * @param compressionFormat The file\&#39;s compression.
+     * @param fileName The file\&#39;s name; the format\&#39;s extension is added when missing. contacts.csv, for example, when left out.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsExportByRulePost(contactSelectionByRule: ContactSelectionByRule, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactExportApi5Envelope>;
+    public contactsExportByRulePost(contactSelectionByRule: ContactSelectionByRule, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactExportApi5Envelope>>;
+    public contactsExportByRulePost(contactSelectionByRule: ContactSelectionByRule, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactExportApi5Envelope>>;
+    public contactsExportByRulePost(contactSelectionByRule: ContactSelectionByRule, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactSelectionByRule === null || contactSelectionByRule === undefined) {
+            throw new Error('Required parameter contactSelectionByRule was null or undefined when calling contactsExportByRulePost.');
+        }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'fileFormat',
+            <any>fileFormat,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'compressionFormat',
+            <any>compressionFormat,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'fileName',
+            <any>fileName,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/export/by-rule`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactExportApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: contactSelectionByRule,
+                params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Export Contacts
+     * Starts an export of contacts given by address, up to 1,000, to a file. Poll the export\&#39;s status until it is Ready, then download the file. Required Access Level: Export
+     * @endpoint post /contacts/export
+     * @param contactSelectionByEmails Addresses of the contacts to export.
+     * @param fileFormat The file\&#39;s format.
+     * @param compressionFormat The file\&#39;s compression.
+     * @param fileName The file\&#39;s name; the format\&#39;s extension is added when missing. contacts.csv, for example, when left out.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsExportPost(contactSelectionByEmails: ContactSelectionByEmails, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactExportApi5Envelope>;
+    public contactsExportPost(contactSelectionByEmails: ContactSelectionByEmails, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactExportApi5Envelope>>;
+    public contactsExportPost(contactSelectionByEmails: ContactSelectionByEmails, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactExportApi5Envelope>>;
+    public contactsExportPost(contactSelectionByEmails: ContactSelectionByEmails, fileFormat?: ContactExportFileFormat, compressionFormat?: ContactExportCompressionFormat, fileName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactSelectionByEmails === null || contactSelectionByEmails === undefined) {
+            throw new Error('Required parameter contactSelectionByEmails was null or undefined when calling contactsExportPost.');
+        }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'fileFormat',
+            <any>fileFormat,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'compressionFormat',
+            <any>compressionFormat,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'fileName',
+            <any>fileName,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/export`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactExportApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: contactSelectionByEmails,
+                params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * List Contacts
+     * Returns the account\&#39;s contacts, newest first. Each contact says why its status stops marketing or transactional email, if it does. Pages reach 100,000 contacts deep (offset + limit); export the contacts to read further. Required Access Level: ViewContacts
+     * @endpoint get /contacts
+     * @param limit How many contacts to return.
+     * @param offset How many contacts to skip. offset + limit can be at most 100,000.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactDetailsListApi5Envelope>;
+    public contactsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactDetailsListApi5Envelope>>;
+    public contactsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactDetailsListApi5Envelope>>;
+    public contactsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -516,12 +926,16 @@ export class ContactsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -545,7 +959,7 @@ export class ContactsService extends BaseService {
 
         let localVarPath = `/contacts`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<Contact>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactDetailsListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -560,21 +974,100 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Upload Contacts
-     * Upload contacts from a file. Required Access Level: ModifyContacts
-     * @endpoint post /contacts/import
-     * @param listName Name of an existing list to add these contacts to
-     * @param encodingName In what encoding the file is uploaded
-     * @param fileUrl Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one.
-     * @param file 
+     * Import Contacts from URL
+     * Imports contacts from a CSV file, or from a ZIP archive holding one, that the service downloads from a public http or https URL, in the background. The file needs an Email column; its other columns that match contact fields are saved too. Required Access Level: ModifyContacts
+     * @endpoint post /contacts/import/from-url
+     * @param contactImportFromUrl Where to download the file from, and the list to add its contacts to.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsImportPost(listName?: string, encodingName?: string, fileUrl?: string, file?: Blob, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public contactsImportPost(listName?: string, encodingName?: string, fileUrl?: string, file?: Blob, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public contactsImportPost(listName?: string, encodingName?: string, fileUrl?: string, file?: Blob, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public contactsImportPost(listName?: string, encodingName?: string, fileUrl?: string, file?: Blob, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public contactsImportFromUrlPost(contactImportFromUrl: ContactImportFromUrl, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactImportApi5Envelope>;
+    public contactsImportFromUrlPost(contactImportFromUrl: ContactImportFromUrl, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactImportApi5Envelope>>;
+    public contactsImportFromUrlPost(contactImportFromUrl: ContactImportFromUrl, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactImportApi5Envelope>>;
+    public contactsImportFromUrlPost(contactImportFromUrl: ContactImportFromUrl, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactImportFromUrl === null || contactImportFromUrl === undefined) {
+            throw new Error('Required parameter contactImportFromUrl was null or undefined when calling contactsImportFromUrlPost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/contacts/import/from-url`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ContactImportApi5Envelope>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: contactImportFromUrl,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Import Contacts
+     * Imports contacts from a CSV file, or from a ZIP archive holding one, sent as the raw request body with its name in Content-Disposition, such as attachment; filename&#x3D;\&quot;contacts.csv\&quot;. The file needs an Email column; its other columns that match contact fields are saved too. The contacts are saved before the response. Send the file\&#39;s raw bytes as the whole body, not JSON or multipart, with the file\&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation\&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts
+     * @endpoint post /contacts/import
+     * @param body Send the file\&#39;s raw bytes as the whole body, not JSON or multipart, with the file\&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation\&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. The file to import, sent as the whole body.
+     * @param contentDisposition The file\&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name).
+     * @param listName The exact name of an existing list to add the contacts to. Leave out to add them to no list.
+     * @param encodingName The file\&#39;s text encoding, such as utf-8 or iso-8859-1; utf-8 when left out.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public contactsImportPost(body: Blob, contentDisposition?: string, listName?: string, encodingName?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactImportApi5Envelope>;
+    public contactsImportPost(body: Blob, contentDisposition?: string, listName?: string, encodingName?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactImportApi5Envelope>>;
+    public contactsImportPost(body: Blob, contentDisposition?: string, listName?: string, encodingName?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactImportApi5Envelope>>;
+    public contactsImportPost(body: Blob, contentDisposition?: string, listName?: string, encodingName?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling contactsImportPost.');
+        }
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -596,21 +1089,20 @@ export class ContactsService extends BaseService {
         );
 
 
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'fileUrl',
-            <any>fileUrl,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
         let localVarHeaders = this.defaultHeaders;
+        if (contentDisposition !== undefined && contentDisposition !== null) {
+            localVarHeaders = localVarHeaders.set('Content-Disposition', String(contentDisposition));
+        }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -620,27 +1112,14 @@ export class ContactsService extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
+
         // to determine the Content-Type header
         const consumes: string[] = [
-            'multipart/form-data'
+            'application/octet-stream'
         ];
-
-        const canConsumeForm = this.canConsumeForm(consumes);
-
-        let localVarFormParams: { append(param: string, value: any): any; };
-        let localVarUseForm = false;
-        let localVarConvertFormParamsToString = false;
-        // use FormData to transmit files using content-type "multipart/form-data"
-        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
-        localVarUseForm = canConsumeForm;
-        if (localVarUseForm) {
-            localVarFormParams = new FormData();
-        } else {
-            localVarFormParams = new HttpParams({encoder: this.encoder});
-        }
-
-        if (file !== undefined) {
-            localVarFormParams = localVarFormParams.append('file', <any>file) as any || localVarFormParams;
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
         }
 
         let responseType_: 'text' | 'json' | 'blob' = 'json';
@@ -656,10 +1135,10 @@ export class ContactsService extends BaseService {
 
         let localVarPath = `/contacts/import`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactImportApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
+                body: body,
                 params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
@@ -672,41 +1151,34 @@ export class ContactsService extends BaseService {
     }
 
     /**
-     * Add Contact
-     * Add new Contacts to your Lists. Up to 1000 can be added (for more please refer to the import request). Required Access Level: ModifyContacts
+     * Add Contacts
+     * Adds up to 1,000 contacts, or updates the account\&#39;s contacts that already have these addresses, and returns once they are saved. The response gives each contact as stored, and says whether it was created, updated, or kept the status it had: an existing contact\&#39;s status changes only from Active, Engaged or Transactional to a status that stops some email, and a deleted contact comes back under the same rule. As in v4, an existing contact is replaced with the values given: its names, custom fields and consent that the request leaves out are cleared. To change only some fields of a contact, update it instead. Engaged, Bounced and NotConfirmed are refused for every contact, and so is an address the contact database would take for a stored contact\&#39;s address with other accents. Custom fields the account does not have are ignored, and a note names them. A custom-field value its field cannot hold (one of the wrong type, or one too long) is refused when one contact is sent; when more are sent it is stored blank, or cut to the field\&#39;s length, as in v4, and the response gives the contact as stored. Contacts that join a list start its on-add campaigns and automations. On an account that sells paid newsletters, an existing contact left with the status Transactional, Inactive, Unsubscribed or Abuse, given or kept, has its paid subscriptions cancelled. Required Access Level: ModifyContacts
      * @endpoint post /contacts
-     * @param contactPayload 
-     * @param listnames Names of lists to which the uploaded contacts should be added to
+     * @param contactsToAdd The contacts to add, and the lists to add them to.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public contactsPost(contactPayload: Array<ContactPayload>, listnames?: Array<string>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Contact>>;
-    public contactsPost(contactPayload: Array<ContactPayload>, listnames?: Array<string>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Contact>>>;
-    public contactsPost(contactPayload: Array<ContactPayload>, listnames?: Array<string>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Contact>>>;
-    public contactsPost(contactPayload: Array<ContactPayload>, listnames?: Array<string>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (contactPayload === null || contactPayload === undefined) {
-            throw new Error('Required parameter contactPayload was null or undefined when calling contactsPost.');
+    public contactsPost(contactsToAdd: ContactsToAdd, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ContactAdditionsApi5Envelope>;
+    public contactsPost(contactsToAdd: ContactsToAdd, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ContactAdditionsApi5Envelope>>;
+    public contactsPost(contactsToAdd: ContactsToAdd, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ContactAdditionsApi5Envelope>>;
+    public contactsPost(contactsToAdd: ContactsToAdd, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (contactsToAdd === null || contactsToAdd === undefined) {
+            throw new Error('Required parameter contactsToAdd was null or undefined when calling contactsPost.');
         }
 
-        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
-
-        localVarQueryParameters = this.addToHttpParams(
-            localVarQueryParameters,
-            'listnames',
-            <any>listnames,
-            QueryParamStyle.Form,
-            true,
-        );
-
-
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -739,11 +1211,10 @@ export class ContactsService extends BaseService {
 
         let localVarPath = `/contacts`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<Contact>>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ContactAdditionsApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: contactPayload,
-                params: localVarQueryParameters.toHttpParams(),
+                body: contactsToAdd,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

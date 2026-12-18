@@ -41,7 +41,7 @@ Give the email address of the contact to delete.
 
 Call `contactsByEmailDelete`. It has no response body, so the example prints a confirmation.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
@@ -49,7 +49,7 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
     console.log('Contact deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -84,7 +84,7 @@ export async function deleteContact(): Promise<void> {
     console.log('Contact deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

@@ -23,7 +23,7 @@ Import Angular's `inject`, `HttpErrorResponse` for API errors, RxJS `firstValueF
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactPayload, ContactsService, ContactStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactsService, ContactStatus, ContactsToAdd } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
 The example is a function that runs in an Angular injection context. Inject `ContactsService`.
@@ -33,31 +33,33 @@ export async function addContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 ```
 
-Describe each contact (email, status, first and last name) and name the lists to add them to. Leave the list names out to add the contacts to your account only.
+Describe each contact (email, status, first and last name) in `Contacts`, and name the lists to add them to in `ListNames`. Leave the list names out to add the contacts to your account only.
 
 ```typescript
-  const newContacts: ContactPayload[] = [
-    {
-      Email: 'johnsmith@domain.com',
-      Status: ContactStatus.Active,
-      FirstName: 'John',
-      LastName: 'Smith',
-    },
-  ];
-  const listNames = ['New list'];
+  const newContacts: ContactsToAdd = {
+    Contacts: [
+      {
+        Email: 'johnsmith@domain.com',
+        Status: ContactStatus.Active,
+        FirstName: 'John',
+        LastName: 'Smith',
+      },
+    ],
+    ListNames: ['New list'],
+  };
 ```
 
-Call `contactsPost`. The API returns the added contacts.
+Call `contactsPost`. The API returns the added contacts in `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
-    const added = await firstValueFrom(contacts.contactsPost(newContacts, listNames));
-    console.log(added);
+    const added = await firstValueFrom(contacts.contactsPost(newContacts));
+    console.log(added.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -81,27 +83,29 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactPayload, ContactsService, ContactStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactsService, ContactStatus, ContactsToAdd } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
-  const newContacts: ContactPayload[] = [
-    {
-      Email: 'johnsmith@domain.com',
-      Status: ContactStatus.Active,
-      FirstName: 'John',
-      LastName: 'Smith',
-    },
-  ];
-  const listNames = ['New list'];
+  const newContacts: ContactsToAdd = {
+    Contacts: [
+      {
+        Email: 'johnsmith@domain.com',
+        Status: ContactStatus.Active,
+        FirstName: 'John',
+        LastName: 'Smith',
+      },
+    ],
+    ListNames: ['New list'],
+  };
 
   try {
-    const added = await firstValueFrom(contacts.contactsPost(newContacts, listNames));
-    console.log(added);
+    const added = await firstValueFrom(contacts.contactsPost(newContacts));
+    console.log(added.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

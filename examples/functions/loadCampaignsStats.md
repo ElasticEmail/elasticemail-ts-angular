@@ -33,17 +33,17 @@ export async function loadCampaignsStats(): Promise<void> {
   const statistics = inject(StatisticsService);
 ```
 
-Call `statisticsCampaignsGet` with a limit and an offset (here the first 100 campaigns) and print the result.
+Call `statisticsCampaignsGet` with a limit and an offset (here the first 100 campaigns) and print the statistics from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const stats = await firstValueFrom(statistics.statisticsCampaignsGet(100, 0)); // limit, offset
-    console.log(stats);
+    console.log(stats.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -73,10 +73,10 @@ export async function loadCampaignsStats(): Promise<void> {
 
   try {
     const stats = await firstValueFrom(statistics.statisticsCampaignsGet(100, 0)); // limit, offset
-    console.log(stats);
+    console.log(stats.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

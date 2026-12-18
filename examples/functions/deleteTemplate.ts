@@ -18,11 +18,11 @@ export async function deleteTemplate(): Promise<void> {
   const name = 'My new template';
 
   try {
-    await firstValueFrom(templates.templatesByNameDelete(name));
+    await firstValueFrom(templates.templatesByTemplatenameDelete(name));
     console.log('Template deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

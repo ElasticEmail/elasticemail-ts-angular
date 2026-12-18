@@ -19,21 +19,21 @@ export async function uploadContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
   const csv = await readFile('files/contacts.csv');
-  const file = new Blob([csv], { type: 'text/csv' });
+  const file = new Blob([csv], { type: 'application/octet-stream' });
 
   try {
     await firstValueFrom(
       contacts.contactsImportPost(
+        file,
+        undefined, // contentDisposition
         'example list', // listName
         'utf-8', // encodingName
-        undefined, // fileUrl
-        file,
       ),
     );
     console.log('Contacts uploaded.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

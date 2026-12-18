@@ -23,7 +23,7 @@ Import Angular's `inject`, `HttpErrorResponse` for API errors, RxJS `firstValueF
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Campaign, CampaignsService, CampaignStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { CampaignsService, CampaignStatus, CampaignToSave } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
 The example is a function that runs in an Angular injection context. Inject `CampaignsService`, which holds the campaign operations.
@@ -36,7 +36,7 @@ export async function addCampaign(): Promise<void> {
 Describe the campaign: its name, status, the sender (`From` must be on a domain you have verified), subject, the template to send and the lists to send it to.
 
 ```typescript
-  const campaign: Campaign = {
+  const campaign: CampaignToSave = {
     Name: 'hello campaign',
     Status: CampaignStatus.Draft,
     Content: [
@@ -53,17 +53,17 @@ Describe the campaign: its name, status, the sender (`From` must be on a domain 
   };
 ```
 
-Call `campaignsPost` and wait for the result with `firstValueFrom`. The API returns the saved campaign.
+Call `campaignsPost` and wait for the result with `firstValueFrom`. The API returns the saved campaign in `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const result = await firstValueFrom(campaigns.campaignsPost(campaign));
-    console.log(result);
+    console.log(result.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -87,12 +87,12 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Campaign, CampaignsService, CampaignStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { CampaignsService, CampaignStatus, CampaignToSave } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addCampaign(): Promise<void> {
   const campaigns = inject(CampaignsService);
 
-  const campaign: Campaign = {
+  const campaign: CampaignToSave = {
     Name: 'hello campaign',
     Status: CampaignStatus.Draft,
     Content: [
@@ -110,10 +110,10 @@ export async function addCampaign(): Promise<void> {
 
   try {
     const result = await firstValueFrom(campaigns.campaignsPost(campaign));
-    console.log(result);
+    console.log(result.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

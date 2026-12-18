@@ -23,7 +23,7 @@ Import Angular's `inject`, `HttpErrorResponse` for API errors, RxJS `firstValueF
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ListPayload, ListsService } from '@elasticemail/elasticemail-client-ts-angular';
+import { ListsService, ListToAdd } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
 The example is a function that runs in an Angular injection context. Inject `ListsService`.
@@ -33,27 +33,27 @@ export async function addList(): Promise<void> {
   const lists = inject(ListsService);
 ```
 
-Describe the list: its name, whether its contacts may unsubscribe, and the contacts to put on it.
+Describe the list: its `Name`, whether its contacts may unsubscribe, and the contacts to put on it.
 
 ```typescript
-  const list: ListPayload = {
-    ListName: 'Best contacts',
+  const list: ListToAdd = {
+    Name: 'Best contacts',
     AllowUnsubscribe: true,
     Emails: ['johnsmith@domain.com'],
   };
 ```
 
-Call `listsPost`. The API returns the new list.
+Call `listsPost`. The API returns the new list in `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const created = await firstValueFrom(lists.listsPost(list));
-    console.log(created);
+    console.log(created.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -77,23 +77,23 @@ If the API answers with an error, the Observable fails with an `HttpErrorRespons
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ListPayload, ListsService } from '@elasticemail/elasticemail-client-ts-angular';
+import { ListsService, ListToAdd } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addList(): Promise<void> {
   const lists = inject(ListsService);
 
-  const list: ListPayload = {
-    ListName: 'Best contacts',
+  const list: ListToAdd = {
+    Name: 'Best contacts',
     AllowUnsubscribe: true,
     Emails: ['johnsmith@domain.com'],
   };
 
   try {
     const created = await firstValueFrom(lists.listsPost(list));
-    console.log(created);
+    console.log(created.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

@@ -24,10 +24,10 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
-  TemplatePayload,
+  TemplateBodyType,
   TemplateScope,
   TemplatesService,
+  TemplateToSave,
 } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
@@ -41,28 +41,28 @@ export async function addTemplate(): Promise<void> {
 Describe the template: name, default subject, the HTML and plain-text body parts, and its scope (`Personal` or `Global`).
 
 ```typescript
-  const template: TemplatePayload = {
+  const template: TemplateToSave = {
     Name: 'My new template',
     Subject: 'Default subject',
     Body: [
-      { ContentType: BodyContentType.Html, Content: '<p>My template</p>', Charset: 'utf-8' },
-      { ContentType: BodyContentType.PlainText, Content: 'My template', Charset: 'utf-8' },
+      { ContentType: TemplateBodyType.Html, Content: '<p>My template</p>', Charset: 'utf-8' },
+      { ContentType: TemplateBodyType.PlainText, Content: 'My template', Charset: 'utf-8' },
     ],
     TemplateScope: TemplateScope.Personal,
   };
 ```
 
-Call `templatesPost`. The API returns the new template.
+Call `templatesPost`. The API returns the new template in `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const created = await firstValueFrom(templates.templatesPost(template));
-    console.log(created);
+    console.log(created.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -87,31 +87,31 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
-  TemplatePayload,
+  TemplateBodyType,
   TemplateScope,
   TemplatesService,
+  TemplateToSave,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addTemplate(): Promise<void> {
   const templates = inject(TemplatesService);
 
-  const template: TemplatePayload = {
+  const template: TemplateToSave = {
     Name: 'My new template',
     Subject: 'Default subject',
     Body: [
-      { ContentType: BodyContentType.Html, Content: '<p>My template</p>', Charset: 'utf-8' },
-      { ContentType: BodyContentType.PlainText, Content: 'My template', Charset: 'utf-8' },
+      { ContentType: TemplateBodyType.Html, Content: '<p>My template</p>', Charset: 'utf-8' },
+      { ContentType: TemplateBodyType.PlainText, Content: 'My template', Charset: 'utf-8' },
     ],
     TemplateScope: TemplateScope.Personal,
   };
 
   try {
     const created = await firstValueFrom(templates.templatesPost(template));
-    console.log(created);
+    console.log(created.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

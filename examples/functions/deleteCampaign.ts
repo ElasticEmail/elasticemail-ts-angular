@@ -18,11 +18,11 @@ export async function deleteCampaign(): Promise<void> {
   const name = 'hello campaign';
 
   try {
-    await firstValueFrom(campaigns.campaignsByNameDelete(name));
+    await firstValueFrom(campaigns.campaignsByCampaignnameDelete(name));
     console.log('Campaign deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

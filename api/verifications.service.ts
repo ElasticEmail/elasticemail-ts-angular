@@ -17,11 +17,19 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { EmailValidationResult } from '../model/emailValidationResult';
+import { Api5Problem } from '../model/api5Problem';
 // @ts-ignore
-import { VerificationFileResult } from '../model/verificationFileResult';
+import { EmailVerificationApi5Envelope } from '../model/emailVerificationApi5Envelope';
 // @ts-ignore
-import { VerificationFileResultDetails } from '../model/verificationFileResultDetails';
+import { EmailVerificationListApi5Envelope } from '../model/emailVerificationListApi5Envelope';
+// @ts-ignore
+import { VerificationFileApi5Envelope } from '../model/verificationFileApi5Envelope';
+// @ts-ignore
+import { VerificationFileDownloadApi5Envelope } from '../model/verificationFileDownloadApi5Envelope';
+// @ts-ignore
+import { VerificationFileListApi5Envelope } from '../model/verificationFileListApi5Envelope';
+// @ts-ignore
+import { VerificationFileStartApi5Envelope } from '../model/verificationFileStartApi5Envelope';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -40,28 +48,34 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Delete Email Verification Result
-     * Delete a result with given email if exists. Required Access Level: VerifyEmails
+     * Delete Email Verification
+     * Permanently deletes the recorded result for one email address. Required Access Level: VerifyEmails
      * @endpoint delete /verifications/{email}
-     * @param email Email address to verification
+     * @param email Email address whose result to delete.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsByEmailDelete(email: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public verificationsByEmailDelete(email: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public verificationsByEmailDelete(email: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public verificationsByEmailDelete(email: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailVerificationApi5Envelope>;
+    public verificationsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailDelete(email: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
             throw new Error('Required parameter email was null or undefined when calling verificationsByEmailDelete.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -83,9 +97,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailVerificationApi5Envelope>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -99,29 +113,34 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Get Email Verification Result
-     * Returns a result of verified email. Required Access Level: ViewVerifyEmails
+     * Get Email Verification
+     * Returns the recorded result for one email address. Required Access Level: ViewVerifyEmails
      * @endpoint get /verifications/{email}
-     * @param email Email address to view verification result of
+     * @param email Email address whose result to return.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsByEmailGet(email: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailValidationResult>;
-    public verificationsByEmailGet(email: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailValidationResult>>;
-    public verificationsByEmailGet(email: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailValidationResult>>;
-    public verificationsByEmailGet(email: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailVerificationApi5Envelope>;
+    public verificationsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailGet(email: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
             throw new Error('Required parameter email was null or undefined when calling verificationsByEmailGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -143,9 +162,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailValidationResult>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailVerificationApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -160,28 +179,33 @@ export class VerificationsService extends BaseService {
 
     /**
      * Verify Email
-     * Verify single email address and returns result of verification. Required Access Level: VerifyEmails
+     * Verifies one email address immediately and records its result for later retrieval. Required Access Level: VerifyEmails
      * @endpoint post /verifications/{email}
-     * @param email Email address to verify
+     * @param email Email address to verify.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsByEmailPost(email: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<EmailValidationResult>;
-    public verificationsByEmailPost(email: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailValidationResult>>;
-    public verificationsByEmailPost(email: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailValidationResult>>;
-    public verificationsByEmailPost(email: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsByEmailPost(email: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailVerificationApi5Envelope>;
+    public verificationsByEmailPost(email: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailPost(email: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailVerificationApi5Envelope>>;
+    public verificationsByEmailPost(email: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (email === null || email === undefined) {
             throw new Error('Required parameter email was null or undefined when calling verificationsByEmailPost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -203,9 +227,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/verifications/${this.configuration.encodeParam({name: "email", value: email, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<EmailValidationResult>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailVerificationApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -219,28 +243,34 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Delete File Verification Result
-     * Delete Verification Results if they exist. Required Access Level: VerifyEmails
+     * Delete Verification File
+     * Permanently deletes an uploaded verification file and its results. Required Access Level: VerifyEmails
      * @endpoint delete /verifications/files/{id}
-     * @param id ID of the exported file
+     * @param id Verification file identifier.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsFilesByIdDelete(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public verificationsFilesByIdDelete(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public verificationsFilesByIdDelete(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public verificationsFilesByIdDelete(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsFilesByIdDelete(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileApi5Envelope>;
+    public verificationsFilesByIdDelete(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileApi5Envelope>>;
+    public verificationsFilesByIdDelete(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileApi5Envelope>>;
+    public verificationsFilesByIdDelete(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdDelete.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -262,9 +292,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}`;
+        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`,
+        return this.httpClient.request<VerificationFileApi5Envelope>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -278,29 +308,34 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Download File Verification Result
-     * Download verification results as a ZIP file. Required Access Level: ViewVerifyEmails
-     * @endpoint get /verifications/files/{id}/result/download
-     * @param id Verification ID to download
+     * Get Verification File Download
+     * Returns the direct ZIP download URL for a completed verification file. This preserves the v5 JSON envelope while the result itself stays binary. Required Access Level: ViewVerifyEmails
+     * @endpoint get /verifications/files/{id}/download
+     * @param id Completed verification file identifier.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsFilesByIdResultDownloadGet(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/*', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
-    public verificationsFilesByIdResultDownloadGet(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
-    public verificationsFilesByIdResultDownloadGet(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
-    public verificationsFilesByIdResultDownloadGet(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/*', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsFilesByIdDownloadGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileDownloadApi5Envelope>;
+    public verificationsFilesByIdDownloadGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileDownloadApi5Envelope>>;
+    public verificationsFilesByIdDownloadGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileDownloadApi5Envelope>>;
+    public verificationsFilesByIdDownloadGet(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdResultDownloadGet.');
+            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdDownloadGet.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/*'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -311,12 +346,23 @@ export class VerificationsService extends BaseService {
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
 
-        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/result/download`;
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/download`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<VerificationFileDownloadApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                responseType: "blob",
+                responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
                 observe: observe,
@@ -327,22 +373,88 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Get Detailed File Verification Result
-     * Returns status and results (if verified) of file with given ID. Required Access Level: ViewVerifyEmails
-     * @endpoint get /verifications/files/{id}/result
-     * @param id ID of the Verification to display status of
-     * @param limit Maximum number of returned email verification results
-     * @param offset How many result items should be returned ahead
+     * Get Verification File
+     * Returns a verification file\&#39;s state. While it is processing, follow poll; when complete, follow the results or download step. Required Access Level: ViewVerifyEmails
+     * @endpoint get /verifications/files/{id}
+     * @param id Verification file identifier.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsFilesByIdResultGet(id: string, limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileResultDetails>;
-    public verificationsFilesByIdResultGet(id: string, limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileResultDetails>>;
-    public verificationsFilesByIdResultGet(id: string, limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileResultDetails>>;
-    public verificationsFilesByIdResultGet(id: string, limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsFilesByIdGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileApi5Envelope>;
+    public verificationsFilesByIdGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileApi5Envelope>>;
+    public verificationsFilesByIdGet(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileApi5Envelope>>;
+    public verificationsFilesByIdGet(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdResultGet.');
+            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdGet.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<VerificationFileApi5Envelope>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * List Verification File Results
+     * Returns a page of verified addresses from a completed verification file. When the file is still processing, follow poll on the empty page. Required Access Level: ViewVerifyEmails
+     * @endpoint get /verifications/files/{id}/results
+     * @param id Verification file identifier.
+     * @param limit Maximum number of result rows to return.
+     * @param offset Number of result rows to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public verificationsFilesByIdResultsGet(id: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailVerificationListApi5Envelope>;
+    public verificationsFilesByIdResultsGet(id: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailVerificationListApi5Envelope>>;
+    public verificationsFilesByIdResultsGet(id: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailVerificationListApi5Envelope>>;
+    public verificationsFilesByIdResultsGet(id: string, limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdResultsGet.');
         }
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -366,12 +478,16 @@ export class VerificationsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -393,9 +509,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/result`;
+        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/results`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<VerificationFileResultDetails>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailVerificationListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -410,28 +526,34 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Start verification
-     * Start a verification of the previously uploaded file with emails. Required Access Level: VerifyEmails
-     * @endpoint post /verifications/files/{id}/verification
-     * @param id File ID to start verification
+     * Start Verification File
+     * Starts asynchronous verification of an uploaded file. This consumes verification credits; follow poll until the file completes. Required Access Level: VerifyEmails
+     * @endpoint post /verifications/files/{id}/start
+     * @param id Verification file identifier.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsFilesByIdVerificationPost(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public verificationsFilesByIdVerificationPost(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public verificationsFilesByIdVerificationPost(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public verificationsFilesByIdVerificationPost(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsFilesByIdStartPost(id: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileStartApi5Envelope>;
+    public verificationsFilesByIdStartPost(id: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileStartApi5Envelope>>;
+    public verificationsFilesByIdStartPost(id: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileStartApi5Envelope>>;
+    public verificationsFilesByIdStartPost(id: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdVerificationPost.');
+            throw new Error('Required parameter id was null or undefined when calling verificationsFilesByIdStartPost.');
         }
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -453,9 +575,9 @@ export class VerificationsService extends BaseService {
             }
         }
 
-        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "string"})}/verification`;
+        let localVarPath = `/verifications/files/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/start`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<VerificationFileStartApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -469,26 +591,52 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Upload File with Emails
-     * Uploads a CSV file with list of emails that can then be triggered for verification. An \&#39;email\&#39; column is required. Required Access Level: VerifyEmails
-     * @endpoint post /verifications/files
-     * @param file 
+     * List Verification Files
+     * Returns a page of uploaded verification files. Follow the page.next operation when page.has_more is true. Required Access Level: ViewVerifyEmails
+     * @endpoint get /verifications/files
+     * @param limit Maximum number of files to return.
+     * @param offset Number of files to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsFilesPost(file?: Blob, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileResult>;
-    public verificationsFilesPost(file?: Blob, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileResult>>;
-    public verificationsFilesPost(file?: Blob, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileResult>>;
-    public verificationsFilesPost(file?: Blob, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsFilesGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileListApi5Envelope>;
+    public verificationsFilesGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileListApi5Envelope>>;
+    public verificationsFilesGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileListApi5Envelope>>;
+    public verificationsFilesGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'limit',
+            <any>limit,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'offset',
+            <any>offset,
+            QueryParamStyle.Form,
+            true,
+        );
+
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -498,27 +646,84 @@ export class VerificationsService extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
-        // to determine the Content-Type header
-        const consumes: string[] = [
-            'multipart/form-data'
-        ];
 
-        const canConsumeForm = this.canConsumeForm(consumes);
-
-        let localVarFormParams: { append(param: string, value: any): any; };
-        let localVarUseForm = false;
-        let localVarConvertFormParamsToString = false;
-        // use FormData to transmit files using content-type "multipart/form-data"
-        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
-        localVarUseForm = canConsumeForm;
-        if (localVarUseForm) {
-            localVarFormParams = new FormData();
-        } else {
-            localVarFormParams = new HttpParams({encoder: this.encoder});
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
         }
 
-        if (file !== undefined) {
-            localVarFormParams = localVarFormParams.append('file', <any>file) as any || localVarFormParams;
+        let localVarPath = `/verifications/files`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<VerificationFileListApi5Envelope>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Upload Verification File
+     * Uploads a CSV file with an email or e-mail column. Send the file\&#39;s raw bytes as the whole request body, then follow the start step. Send the file\&#39;s raw bytes as the whole body, not JSON or multipart, with the file\&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation\&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: VerifyEmails
+     * @endpoint post /verifications/files
+     * @param body Send the file\&#39;s raw bytes as the whole body, not JSON or multipart, with the file\&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation\&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. CSV file sent as the raw request body.
+     * @param contentDisposition The file\&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name).
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public verificationsFilesPost(body: Blob, contentDisposition?: string, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<VerificationFileApi5Envelope>;
+    public verificationsFilesPost(body: Blob, contentDisposition?: string, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<VerificationFileApi5Envelope>>;
+    public verificationsFilesPost(body: Blob, contentDisposition?: string, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<VerificationFileApi5Envelope>>;
+    public verificationsFilesPost(body: Blob, contentDisposition?: string, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling verificationsFilesPost.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+        if (contentDisposition !== undefined && contentDisposition !== null) {
+            localVarHeaders = localVarHeaders.set('Content-Disposition', String(contentDisposition));
+        }
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
+
+        // authentication (apikey) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/octet-stream'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
         }
 
         let responseType_: 'text' | 'json' | 'blob' = 'json';
@@ -534,10 +739,10 @@ export class VerificationsService extends BaseService {
 
         let localVarPath = `/verifications/files`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<VerificationFileResult>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<VerificationFileApi5Envelope>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
+                body: body,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -549,75 +754,20 @@ export class VerificationsService extends BaseService {
     }
 
     /**
-     * Get Files Verification Results
-     * Returns a list of uploaded files, their statuses and results. Required Access Level: ViewVerifyEmails
-     * @endpoint get /verifications/files/result
-     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
-     * @param reportProgress flag to report request and response progress.
-     * @param options additional options
-     */
-    public verificationsFilesResultGet(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<VerificationFileResult>>;
-    public verificationsFilesResultGet(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<VerificationFileResult>>>;
-    public verificationsFilesResultGet(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<VerificationFileResult>>>;
-    public verificationsFilesResultGet(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-
-        let localVarHeaders = this.defaultHeaders;
-
-        // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
-
-        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
-        ]);
-        if (localVarHttpHeaderAcceptSelected !== undefined) {
-            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
-        }
-
-        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
-
-        const localVarTransferCache: boolean = options?.transferCache ?? true;
-
-
-        let responseType_: 'text' | 'json' | 'blob' = 'json';
-        if (localVarHttpHeaderAcceptSelected) {
-            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
-                responseType_ = 'text';
-            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
-                responseType_ = 'json';
-            } else {
-                responseType_ = 'blob';
-            }
-        }
-
-        let localVarPath = `/verifications/files/result`;
-        const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<VerificationFileResult>>('get', `${basePath}${localVarPath}`,
-            {
-                context: localVarHttpContext,
-                responseType: <any>responseType_,
-                ...(withCredentials ? { withCredentials } : {}),
-                headers: localVarHeaders,
-                observe: observe,
-                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
-                reportProgress: reportProgress
-            }
-        );
-    }
-
-    /**
-     * Get Emails Verification Results
-     * Returns a results of all verified single emails. Required Access Level: ViewVerifyEmails
+     * List Email Verifications
+     * Returns a page of the account\&#39;s recorded single-email verification results. Required Access Level: ViewVerifyEmails
      * @endpoint get /verifications
-     * @param limit Maximum number of returned items.
-     * @param offset How many items should be returned ahead.
+     * @param limit Maximum number of results to return.
+     * @param offset Number of results to skip.
+     * @param xElasticEmailImpersonateAs Email of a sub-account of the API key\&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key\&#39;s own account.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public verificationsGet(limit?: number, offset?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<EmailValidationResult>>;
-    public verificationsGet(limit?: number, offset?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<EmailValidationResult>>>;
-    public verificationsGet(limit?: number, offset?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<EmailValidationResult>>>;
-    public verificationsGet(limit?: number, offset?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public verificationsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EmailVerificationListApi5Envelope>;
+    public verificationsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EmailVerificationListApi5Envelope>>;
+    public verificationsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EmailVerificationListApi5Envelope>>;
+    public verificationsGet(limit?: number, offset?: number, xElasticEmailImpersonateAs?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -640,12 +790,16 @@ export class VerificationsService extends BaseService {
 
 
         let localVarHeaders = this.defaultHeaders;
+        if (xElasticEmailImpersonateAs !== undefined && xElasticEmailImpersonateAs !== null) {
+            localVarHeaders = localVarHeaders.set('X-ElasticEmail-ImpersonateAs', String(xElasticEmailImpersonateAs));
+        }
 
         // authentication (apikey) required
-        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-ElasticEmail-ApiKey', localVarHeaders);
+        localVarHeaders = this.configuration.addCredentialToHeaders('apikey', 'X-Auth-Token', localVarHeaders);
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
+            'application/json',
+            'application/problem+json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -669,7 +823,7 @@ export class VerificationsService extends BaseService {
 
         let localVarPath = `/verifications`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<EmailValidationResult>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EmailVerificationListApi5Envelope>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),

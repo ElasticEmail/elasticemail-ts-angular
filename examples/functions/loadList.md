@@ -39,17 +39,17 @@ Name the list to load.
   const name = 'Best contacts';
 ```
 
-Call `listsByNameGet` and print the list.
+Call `listsByListnameGet` and print the list from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
-    const list = await firstValueFrom(lists.listsByNameGet(name));
-    console.log(list);
+    const list = await firstValueFrom(lists.listsByListnameGet(name));
+    console.log(list.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -80,11 +80,11 @@ export async function loadList(): Promise<void> {
   const name = 'Best contacts';
 
   try {
-    const list = await firstValueFrom(lists.listsByNameGet(name));
-    console.log(list);
+    const list = await firstValueFrom(lists.listsByListnameGet(name));
+    console.log(list.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

@@ -7,38 +7,38 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { DeliveryOptimizationType } from './deliveryOptimizationType';
-import { SplitOptions } from './splitOptions';
+import { CampaignSplitOptions } from './campaignSplitOptions';
+import { CampaignDeliveryOptimization } from './campaignDeliveryOptimization';
 
 
 /**
- * Different send options for a Campaign
+ * Scheduling, tracking and split-test options for a campaign.
  */
 export interface CampaignOptions { 
-    DeliveryOptimization?: DeliveryOptimizationType;
+    DeliveryOptimization?: CampaignDeliveryOptimization;
     /**
-     * Should the opens be tracked? If no value has been provided, Account\'s default setting will be used.
+     * Whether open tracking is enabled. Null uses the account default.
      */
     TrackOpens?: boolean | null;
     /**
-     * Should the clicks be tracked? If no value has been provided, Account\'s default setting will be used.
+     * Whether click tracking is enabled. Null uses the account default.
      */
     TrackClicks?: boolean | null;
     /**
-     * Date when this Campaign is scheduled to be sent on
+     * UTC date and time to send this campaign, when scheduled.
      */
     ScheduleFor?: string | null;
     /**
-     * How often (in minutes) to send the campaign
+     * Minutes between recurring sends. Defaults to 0 when omitted.
      */
-    TriggerFrequency?: number;
+    TriggerFrequency?: number | null;
     /**
-     * How many times send the campaign
+     * Number of recurring sends. Defaults to 1 when omitted.
      */
-    TriggerCount?: number;
-    SplitOptions?: SplitOptions;
+    TriggerCount?: number | null;
+    SplitOptions?: CampaignSplitOptions;
     /**
-     * Send email at local time of contact.
+     * Whether each recipient receives the email at its local time.
      */
     SendAtLocalTime?: boolean | null;
 }

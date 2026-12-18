@@ -9,20 +9,13 @@
  */
 
 
+/**
+ * The editor that owns a template\'s content. These values are shared with the existing template editor contract.
+ */
 export const TemplateType = {
     RawHtml: 'RawHTML',
     DragDropEditor: 'DragDropEditor',
-    LandingPageEditor: 'LandingPageEditor',
     TemplateEditor: 'TemplateEditor',
-    FormTemplate: 'FormTemplate',
-    LandingPageTemplate: 'LandingPageTemplate',
-    PaymentConfirmationTemplate: 'PaymentConfirmationTemplate',
-    LandingPageProductTemplate: 'LandingPageProductTemplate',
-    LandingPageCheckoutTemplate: 'LandingPageCheckoutTemplate',
-    LandingPagePaymentConfirmationTemplate: 'LandingPagePaymentConfirmationTemplate',
-    LandingPageNewsletterProductTemplate: 'LandingPageNewsletterProductTemplate',
-    LandingPageNewsletterPaymentConfirmationTemplate: 'LandingPageNewsletterPaymentConfirmationTemplate',
-    NewsletterSubscriptionCancellationTemplate: 'NewsletterSubscriptionCancellationTemplate',
 } as const;
 export type TemplateType = typeof TemplateType[keyof typeof TemplateType];
 

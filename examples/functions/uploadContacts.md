@@ -34,31 +34,31 @@ export async function uploadContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 ```
 
-Read `files/contacts.csv` (relative to the directory you run from) with Node's `fs` and wrap it in a `Blob`, which the SDK sends as a multipart upload.
+Read `files/contacts.csv` (relative to the directory you run from) with Node's `fs` and wrap it in a `Blob`, which the SDK sends as the raw request body.
 
 ```typescript
   const csv = await readFile('files/contacts.csv');
-  const file = new Blob([csv], { type: 'text/csv' });
+  const file = new Blob([csv], { type: 'application/octet-stream' });
 ```
 
-Call `contactsImportPost` with the list name, the file encoding, no file URL, and the file. It has no response body, so the example prints a confirmation.
+Call `contactsImportPost` with the file, no `Content-Disposition`, the list name and the file encoding. The import runs in the background, so the example prints a confirmation.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     await firstValueFrom(
       contacts.contactsImportPost(
+        file,
+        undefined, // contentDisposition
         'example list', // listName
         'utf-8', // encodingName
-        undefined, // fileUrl
-        file,
       ),
     );
     console.log('Contacts uploaded.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -90,21 +90,21 @@ export async function uploadContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
   const csv = await readFile('files/contacts.csv');
-  const file = new Blob([csv], { type: 'text/csv' });
+  const file = new Blob([csv], { type: 'application/octet-stream' });
 
   try {
     await firstValueFrom(
       contacts.contactsImportPost(
+        file,
+        undefined, // contentDisposition
         'example list', // listName
         'utf-8', // encodingName
-        undefined, // fileUrl
-        file,
       ),
     );
     console.log('Contacts uploaded.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

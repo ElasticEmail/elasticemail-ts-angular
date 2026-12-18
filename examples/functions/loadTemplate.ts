@@ -18,11 +18,11 @@ export async function loadTemplate(): Promise<void> {
   const name = 'hello_template';
 
   try {
-    const template = await firstValueFrom(templates.templatesByNameGet(name));
-    console.log(template);
+    const template = await firstValueFrom(templates.templatesByTemplatenameGet(name));
+    console.log(template.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

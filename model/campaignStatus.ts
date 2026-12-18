@@ -9,6 +9,9 @@
  */
 
 
+/**
+ * Lifecycle state of a campaign. Draft, Active and Paused campaigns can be replaced through v5.
+ */
 export const CampaignStatus = {
     Deleted: 'Deleted',
     Active: 'Active',

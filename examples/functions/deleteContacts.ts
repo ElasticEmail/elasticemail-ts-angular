@@ -1,7 +1,7 @@
 /*
  * Delete contacts
  * Deletes several contacts at once, given a list of email addresses.
- * You can pass a Rule (a filter query) instead of Emails, but not both.
+ * To delete the contacts that match a rule (a filter query), use contactsDeleteByRulePost instead.
  *
  * Required access level: ModifyContacts
  *
@@ -11,12 +11,12 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactsService, EmailsPayload } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactSelectionByEmails, ContactsService } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function deleteContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
-  const payload: EmailsPayload = {
+  const payload: ContactSelectionByEmails = {
     Emails: ['johnsmith@domain.com'],
   };
 
@@ -25,7 +25,7 @@ export async function deleteContacts(): Promise<void> {
     console.log('Contacts deleted.');
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

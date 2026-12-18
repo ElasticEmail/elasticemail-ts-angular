@@ -9,6 +9,9 @@
  */
 
 
+/**
+ * A contact\'s status, which decides what email the contact gets.
+ */
 export const ContactStatus = {
     Transactional: 'Transactional',
     Engaged: 'Engaged',

@@ -7,27 +7,32 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { SuppressionType } from './suppressionType';
 
 
 /**
- * Suppression - Email returning Hard Bounces
+ * A suppressed recipient and the reason it cannot receive email.
  */
 export interface Suppression { 
     /**
-     * Proper email address.
+     * Suppressed email address.
      */
-    Email?: string;
+    Email: string;
+    Type: SuppressionType;
     /**
-     * RFC error message
+     * Explanation recorded when the address was suppressed, when available.
      */
     FriendlyErrorMessage?: string;
     /**
-     * SMTP Error code
+     * SMTP error code that caused a bounce, when available.
      */
     ErrorCode?: number | null;
     /**
-     * Last change date
+     * When the suppression was last changed.
      */
     DateUpdated?: string | null;
 }
+export namespace Suppression {
+}
+
 

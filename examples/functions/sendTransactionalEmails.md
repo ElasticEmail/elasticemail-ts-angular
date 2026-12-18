@@ -25,9 +25,9 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
+  EmailBodyType,
   EmailsService,
-  EmailTransactionalMessageData,
+  TransactionalEmail,
 } from '@elasticemail/elasticemail-client-ts-angular';
 ```
 
@@ -41,7 +41,7 @@ export async function sendTransactionalEmails(): Promise<void> {
 Describe the message: the recipients, the sender (`From` must be on a domain you have verified), the subject, and both an HTML and a plain-text body.
 
 ```typescript
-  const message: EmailTransactionalMessageData = {
+  const message: TransactionalEmail = {
     Recipients: {
       To: ['johnsmith@domain.com'],
     },
@@ -50,8 +50,8 @@ Describe the message: the recipients, the sender (`From` must be on a domain you
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example transactional email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
       ],
     },
   };
@@ -64,18 +64,18 @@ Create an idempotency key with `crypto.randomUUID()`. Pass the same key only whe
   const idempotencyKey = crypto.randomUUID();
 ```
 
-Call `emailsTransactionalPost` with the message and the key, and print the `TransactionID` and the key.
+Call `emailsTransactionalPost` with the message and the key, and print the `TransactionId` from `data` and the key.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
-    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
+    console.log(`Email sent. TransactionID: ${result.data.TransactionId}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -100,15 +100,15 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import {
-  BodyContentType,
+  EmailBodyType,
   EmailsService,
-  EmailTransactionalMessageData,
+  TransactionalEmail,
 } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function sendTransactionalEmails(): Promise<void> {
   const emails = inject(EmailsService);
 
-  const message: EmailTransactionalMessageData = {
+  const message: TransactionalEmail = {
     Recipients: {
       To: ['johnsmith@domain.com'],
     },
@@ -117,8 +117,8 @@ export async function sendTransactionalEmails(): Promise<void> {
       ReplyTo: 'myemail@domain.com',
       Subject: 'Example transactional email',
       Body: [
-        { ContentType: BodyContentType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
-        { ContentType: BodyContentType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.Html, Content: '<strong>Mail content.</strong>', Charset: 'utf-8' },
+        { ContentType: EmailBodyType.PlainText, Content: 'Mail content.', Charset: 'utf-8' },
       ],
     },
   };
@@ -128,11 +128,11 @@ export async function sendTransactionalEmails(): Promise<void> {
 
   try {
     const result = await firstValueFrom(emails.emailsTransactionalPost(message, idempotencyKey));
-    console.log(`Email sent. TransactionID: ${result.TransactionID}`);
+    console.log(`Email sent. TransactionID: ${result.data.TransactionId}`);
     console.log(`Idempotency-Key: ${idempotencyKey}`);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

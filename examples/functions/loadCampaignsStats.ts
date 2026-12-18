@@ -17,10 +17,10 @@ export async function loadCampaignsStats(): Promise<void> {
 
   try {
     const stats = await firstValueFrom(statistics.statisticsCampaignsGet(100, 0)); // limit, offset
-    console.log(stats);
+    console.log(stats.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

@@ -18,11 +18,11 @@ export async function loadList(): Promise<void> {
   const name = 'Best contacts';
 
   try {
-    const list = await firstValueFrom(lists.listsByNameGet(name));
-    console.log(list);
+    const list = await firstValueFrom(lists.listsByListnameGet(name));
+    console.log(list.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

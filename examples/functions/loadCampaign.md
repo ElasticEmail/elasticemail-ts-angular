@@ -39,17 +39,17 @@ Name the campaign to load.
   const name = 'hello campaign';
 ```
 
-Call `campaignsByNameGet` and print the campaign.
+Call `campaignsByCampaignnameGet` and print the campaign from `data`.
 
-If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the API's error message. Anything else is rethrown.
+If the API answers with an error, the Observable fails with an `HttpErrorResponse`: the `catch` block prints its status and the `code` from the API's `application/problem+json` body (for example `validation_failed`). Anything else is rethrown.
 
 ```typescript
   try {
-    const campaign = await firstValueFrom(campaigns.campaignsByNameGet(name));
-    console.log(campaign);
+    const campaign = await firstValueFrom(campaigns.campaignsByCampaignnameGet(name));
+    console.log(campaign.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
@@ -80,11 +80,11 @@ export async function loadCampaign(): Promise<void> {
   const name = 'hello campaign';
 
   try {
-    const campaign = await firstValueFrom(campaigns.campaignsByNameGet(name));
-    console.log(campaign);
+    const campaign = await firstValueFrom(campaigns.campaignsByCampaignnameGet(name));
+    console.log(campaign.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }

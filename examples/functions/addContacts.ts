@@ -11,27 +11,29 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { ContactPayload, ContactsService, ContactStatus } from '@elasticemail/elasticemail-client-ts-angular';
+import { ContactsService, ContactStatus, ContactsToAdd } from '@elasticemail/elasticemail-client-ts-angular';
 
 export async function addContacts(): Promise<void> {
   const contacts = inject(ContactsService);
 
-  const newContacts: ContactPayload[] = [
-    {
-      Email: 'johnsmith@domain.com',
-      Status: ContactStatus.Active,
-      FirstName: 'John',
-      LastName: 'Smith',
-    },
-  ];
-  const listNames = ['New list'];
+  const newContacts: ContactsToAdd = {
+    Contacts: [
+      {
+        Email: 'johnsmith@domain.com',
+        Status: ContactStatus.Active,
+        FirstName: 'John',
+        LastName: 'Smith',
+      },
+    ],
+    ListNames: ['New list'],
+  };
 
   try {
-    const added = await firstValueFrom(contacts.contactsPost(newContacts, listNames));
-    console.log(added);
+    const added = await firstValueFrom(contacts.contactsPost(newContacts));
+    console.log(added.data);
   } catch (error) {
     if (error instanceof HttpErrorResponse) {
-      console.error(`Elastic Email API error ${error.status}:`, error.error);
+      console.error(`Elastic Email API error ${error.status}: ${error.error?.code}`);
     } else {
       throw error;
     }
